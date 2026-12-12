@@ -261,3 +261,23 @@ One entry per non-trivial choice: the decision, the alternatives considered and 
 - **Why a recording is acceptable:** it shows the real latency of the real system on the hardware the numbers were measured on, and costs nothing to keep online. What it cannot do is let a reader try their own question, so the README says there is no public URL.
 - **Free hosting candidates, checked on the providers' pages the same day, not tried:** Streamlit Community Cloud (free, about 2.7 GB of RAM per app, sleeps after 12 hours, would need a prebuilt index because its disk is not kept); Azure for Students ($100 credit without a card for eligible students, Container Apps has a monthly free grant and scales to zero, would run the existing image).
 - **Lesson kept:** a price or a limit of a third-party service goes into the docs only with the page and the date it was read on.
+
+## 2026-12-12 — Fine-tune the embedding model on command lines (not the LLM)
+- **Why now:** alerts are the first use case in the SPEC and the weakest result (Recall@5 0.327 on 107 real command lines). The 2026-11-10 entries named the lever: "an encoder that has seen command lines". Dense retrieval alone scored 0.056 on alerts, below BM25: bge-small was never trained on `rundll32 comsvcs.dll, MiniDump …`.
+- **What is fine-tuned, and what is not:** the embedding model (`BAAI/bge-small-en-v1.5`, 33M parameters), fully, on a CPU. Recall@5 depends only on retrieval, so fine-tuning the LLM could not move it, and the LLM still answers only from cited sources. LoRA is not needed at 33M parameters (17 min on 4 CPUs, about 3 GB of RAM). The cross-encoder is unchanged.
+- **Data, built so the benchmark stays a test set:** `train/build_pairs.py` takes the Atomic Red Team tests of the same commit as the benchmark (`a0e3f9bc`) that are **not** in it: the 107 benchmark tests are removed by GUID, and 64 more whose token set overlaps a benchmark command by Jaccard ≥ 0.6 (same command, other arguments). Commands naming a technique id are dropped, as in the benchmark. Linux/macOS tests and tests of up to 4 lines are kept. 787 pairs (command in an alert wording → the technique's indexed text), 186 techniques; 83 of the 107 benchmark techniques have at least one training pair, 24 have none.
+- **Method, fixed before looking at the benchmark:** MultipleNegativesRankingLoss (in-batch negatives, cached so 32 pairs fit in a laptop's RAM), batches without two pairs of the same technique, 3 epochs, lr 2e-5, 10% warm-up, 256 tokens, seed 42. 10% of the pairs are held out to check convergence: Recall@5 0.372 → 0.628. No setting was chosen on the 107 alerts.
+- **Result (pinned corpus, same reranker, paired bootstrap, `train/results/finetune.md`):**
+
+  | Recall@5 | Base | Fine-tuned | Paired Δ (95% CI) |
+  |---|---|---|---|
+  | Alerts, dense only (n=107) | 0.056 | 0.234 | +0.178 (+0.112 to +0.252) |
+  | Alerts, full path: rerank + link expansion (n=107) | 0.327 | **0.449** | **+0.121 (+0.047 to +0.196)** |
+  | Alerts whose technique has no training pair (n=24) | 0.250 | 0.500 | +0.250 (+0.083 to +0.417) |
+  | Technique-disjoint: second model trained without the techniques of the odd half, scored on that half (n=54) | 0.352 | 0.519 | +0.167 (+0.056 to +0.296) |
+  | Core benchmark, full path (n=117) | 0.900 | 0.883 | −0.017 (−0.051 to +0.009) |
+
+- **Reading it:** the gain holds on techniques the encoder never saw, so it learned to read command lines rather than memorise labels; most of it reaches the answer through link expansion (better Sigma rules among the candidates → better technique votes). On the core set no loss is shown, but three questions lost their gold document (one CVE, one detection, one technique) and one gained it.
+- **New weak link:** with the better candidates, the cross-encoder now lowers alert recall (hybrid 0.243 → fused rerank 0.196). The next lever is the reranker, fine-tuned the same way on a GPU (a 278M cross-encoder is too slow to train on this CPU), or using the fine-tuned encoder only for log-like queries.
+- **Not the default yet:** the 129 MB model is not in the repository; `make finetune ATOMICS=<checkout>` rebuilds it in about 25 minutes, and `EMBEDDING_MODEL=models/bge-small-alerts INDEX_PATH=data/index-ft` uses it.
+- **Alternatives:** fine-tuning the LLM (cannot change retrieval; facts change weekly and must be cited); LoRA on a larger encoder (bge-small already fits a CPU); ATT&CK procedure examples as training queries (prose, not command lines; kept for later).

@@ -9,6 +9,7 @@
 ## Highlights
 - **Hybrid retrieval**: BM25 + dense embeddings fused with RRF, cross-encoder reranking
 - **A small knowledge graph from the sources' own links**: Sigma rule → ATT&CK technique → mitigation. A pasted command line is matched to detection rules, and the rules' tags lead to the technique (Recall@5 on 107 real command lines: 0.15 → 0.33)
+- **An embedding model fine-tuned on command lines**: 787 Atomic Red Team tests that are not in the benchmark, full fine-tuning on a CPU in 17 minutes. Alerts Recall@5 0.33 → 0.45, and 0.35 → 0.52 on techniques it never saw in training ([results](#fine-tuned-encoder))
 - **Agent mode**: retrieval always runs first, then the model chooses tools (exact id lookup, KEV status, linked rules and mitigations, NVD, another search); every call is shown in the UI
 - **Streamed answers**: sources first, then the answer token by token over server-sent events; the first words arrive 9 s before the full answer on an 8 GB GPU ([numbers](#streaming))
 - **Cited answers**: every claim points to its source (`[attack:T1059.001]`, `[kev:CVE-2024-3400]`); citations of documents the model was never given are flagged
@@ -76,11 +77,27 @@ The 5 alert questions above were written by hand and score 0.70. [eval/questions
 | Hybrid (RRF) | 0.103 | 0.047–0.168 |
 | Hybrid + rerank, RRF-fused | 0.150 | 0.084–0.215 |
 | + link expansion (default) | **0.327** | 0.243–0.411 |
+| + encoder fine-tuned on command lines | **0.449** | 0.355–0.542 |
 
 - **The hand-written alerts were flattering.** On real command lines the retriever finds the right technique 15% of the time: `vssadmin.exe delete shadows /all /quiet` shares almost no words with a technique description.
 - **Following links beats matching text.** Command lines do match Sigma rules, and each rule is tagged with its technique. Giving the last 3 places of the context to the techniques those rules point to doubles Recall@5 (paired Δ vs fused rerank +0.178, 95% CI +0.093 to +0.262; on the half of the questions not used to choose the setting: 0.132 → 0.302).
 - **One alert in three is still weak**, and the gold label is strict (one sub-technique, no credit for its parent). This is the main retrieval gap left.
 - A first design that re-ranked every question with the graph raised alerts but cut MRR on the 117 questions from 0.74 to 0.47. It was dropped ([decision](docs/DECISIONS.md)).
+
+### Fine-tuned encoder
+Dense retrieval scored 0.056 on alerts: `bge-small` had never seen a command line. [train/](train/) fine-tunes it (all 33M parameters, no LoRA needed, 17 min on 4 CPUs) on 787 command lines from the Atomic Red Team tests that are **not** in the benchmark: the 107 benchmark tests and 64 near-copies of them are removed before training, and no setting was chosen on the benchmark ([results](train/results/finetune.md), [decision](docs/DECISIONS.md)).
+
+| Recall@5 | Base | Fine-tuned | Paired Δ (95% CI) |
+|---|---|---|---|
+| Alerts, dense only (107) | 0.056 | 0.234 | +0.178 (+0.112 to +0.252) |
+| Alerts, full path (107) | 0.327 | **0.449** | +0.121 (+0.047 to +0.196) |
+| Alerts, techniques never seen in training (54, second model) | 0.352 | 0.519 | +0.167 (+0.056 to +0.296) |
+| Core benchmark, full path (117) | 0.900 | 0.883 | −0.017 (−0.051 to +0.009) |
+
+- **It generalises:** a second model trained without the techniques of half the benchmark gains as much on that half. It learned to read command lines, not to memorise labels.
+- **No loss is shown on the 117 questions**, but 3 of them lost their gold document and 1 gained it.
+- **The cross-encoder is now the weak link:** it lowers alert recall from 0.243 to 0.196. It is next, on a GPU.
+- Opt-in for now (the model is not in the repository): `make finetune ATOMICS=<atomic-red-team checkout>`, then `EMBEDDING_MODEL=models/bge-small-alerts INDEX_PATH=data/index-ft`.
 
 ### Agent mode
 `pipeline.answer(question, mode="agent")`, or the toggle in the UI. Retrieval and a KEV check on every CVE in the question run first; then the model may call `lookup`, `kev_status`, `related`, `nvd` or `search` (at most 4 turns) before it writes the answer. No framework: [agent.py](src/threatlens/agent.py) is a 160-line loop over tool calling.

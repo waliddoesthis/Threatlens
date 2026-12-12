@@ -69,7 +69,9 @@ response started arrives as an `error` event. `answer()` is the same generator w
 4. **Production** — Docker image, GitHub Actions (lint + tests), deployed on Azure Container Apps or AWS (ECS/App Runner), per-query logs (latency, tokens, cost, model) → dashboard (Streamlit page or Power BI).
 
 ## 7. Non-goals
-Real-time SIEM integration, fine-tuning, private/customer data, autonomous response actions.
+Real-time SIEM integration, fine-tuning the LLM, private/customer data, autonomous response actions.
+(Fine-tuning the retrieval encoder on command lines is in scope since 2026-12-12: it targets the measured
+weak spot, alerts, and is scored on the same benchmark; see docs/DECISIONS.md.)
 
 ## 8. Definition of done (v1.0)
 Public GitHub repo with: one-command local run, live demo URL, architecture diagram, benchmark tables + plots for the 4 differentiators, a 60-90 s demo GIF/video, tests passing in CI.

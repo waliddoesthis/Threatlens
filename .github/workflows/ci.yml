@@ -10,5 +10,5 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install pydantic pydantic-settings httpx pyyaml feedparser rank-bm25 numpy fastapi pytest ruff
-      - run: ruff check src tests app eval
+      - run: ruff check src tests app eval train
       - run: pytest -q

@@ -1,0 +1,15 @@
+{
+  "base": "BAAI/bge-small-en-v1.5",
+  "epochs": 3,
+  "lr": 2e-05,
+  "batch": 32,
+  "warmup_ratio": 0.1,
+  "train_pairs": 459,
+  "heldout_pairs": 50,
+  "train_minutes": 12.1,
+  "heldout_recall@5_before": 0.38,
+  "heldout_recall@5_after": 0.52,
+  "excluded_techniques_file": "train/results/exclude-odd-techniques.txt",
+  "device": "cpu",
+  "index_dir": "data/index"
+}

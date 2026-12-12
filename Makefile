@@ -1,4 +1,4 @@
-.PHONY: install ingest index api ui eval eval-alerts eval-ablation eval-answers eval-answers-agent eval-stream plots test lint docker
+.PHONY: finetune install ingest index api ui eval eval-alerts eval-ablation eval-answers eval-answers-agent eval-stream plots test lint docker
 
 install:
 	pip install -e ".[dev]"
@@ -33,6 +33,11 @@ eval-answers-agent:
 eval-stream:
 	python -u eval/run_stream_latency.py
 
+finetune:  # needs an atomic-red-team checkout at commit a0e3f9bc in ATOMICS
+	python train/build_pairs.py $(ATOMICS)
+	python train/finetune_embedder.py --out models/bge-small-alerts
+	EMBEDDING_MODEL=models/bge-small-alerts INDEX_PATH=data/index-ft python -m threatlens.index.build
+
 plots:
 	python eval/plot_results.py
 
@@ -40,7 +45,7 @@ test:
 	pytest -q
 
 lint:
-	ruff check src tests app eval && ruff format --check src tests app eval
+	ruff check src tests app eval train && ruff format --check src tests app eval train
 
 docker:
 	docker compose up --build

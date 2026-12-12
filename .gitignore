@@ -12,3 +12,9 @@ data/index-ablation/
 *.egg-info/
 .DS_Store
 data/exp/
+models/
+data/index-ft/
+data/index-noodd/
+train/pairs.jsonl
+train/runs/
+train/results/*.pkl

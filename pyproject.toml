@@ -31,6 +31,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.4"]
 eval = ["matplotlib>=3.8"]
+train = ["datasets>=3.0", "accelerate>=1.1"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

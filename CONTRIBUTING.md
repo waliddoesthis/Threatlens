@@ -68,6 +68,6 @@ make test         # pytest
 - Log design choices in `docs/DECISIONS.md` (date, decision, alternatives, why).
 
 ## Things not to do
-- Don't fine-tune models; this is a retrieval / systems project.
+- Don't fine-tune the LLM; this is a retrieval / systems project. Retrieval models (encoder, reranker) may be fine-tuned when a benchmark shows the gap, with training data that excludes every benchmark item (`train/`).
 - Don't add a heavy framework (LangChain, LlamaIndex) to the core pipeline — keep it readable and explainable in interviews. They may be used in a comparison notebook.
 - Don't fetch anything outside the sources in `docs/DATA_SOURCES.md` without updating it.

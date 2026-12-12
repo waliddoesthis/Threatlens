@@ -20,10 +20,10 @@ All public. Check each licence before redistributing data; the repo ships **code
 | SigmaHQ | release tag `r2026-07-01` | `master` |
 | CERT-FR | RSS feed (rolling, ~40 items) + the advisories listed in `CERTFR_PINNED`, fetched by reference from `https://www.cert.cyber.gouv.fr/<avis\|alerte\|cti>/<ref>/` (`/json/` when it exists) + everything an earlier ingest already stored | same |
 
-## Evaluation-only sources (never indexed)
+## Evaluation and training sources (never indexed)
 | Source | What | URL | Licence |
 |---|---|---|---|
-| Atomic Red Team | command lines labelled with the ATT&CK technique they exercise; `eval/build_alert_questions.py` turns them into `eval/questions_alerts.jsonl` (built from commit `a0e3f9bc`, 2026-11-06) | https://github.com/redcanaryco/atomic-red-team | MIT |
+| Atomic Red Team | command lines labelled with the ATT&CK technique they exercise; `eval/build_alert_questions.py` turns them into `eval/questions_alerts.jsonl` (built from commit `a0e3f9bc`, 2026-11-06). The other tests of the same commit are the training pairs of the fine-tuned encoder (`train/build_pairs.py`): the 107 benchmark tests and near-copies of them are excluded | https://github.com/redcanaryco/atomic-red-team | MIT |
 
 Optional later: FIRST EPSS scores (https://api.first.org/data/v1/epss) for exploit probability; MITRE CAPEC; ANSSI guides.
 

@@ -40,6 +40,12 @@ Each milestone ends with something measurable for the README. M0 to M2.5 are com
 - [x] Re-run the M2 answer eval through `ollama_chat/` on the pinned corpus — 117 questions: faithfulness 0.885, gold cited 0.779 (M2: 0.875 / 0.765 on 112); French faithfulness 0.47 → 0.95
 **Deliverable:** alert benchmark chart + "follow the links" result in README.
 
+## M2.6 — Encoder fine-tuned on command lines
+- [x] Training pairs from the Atomic Red Team tests not in the benchmark (GUIDs and near-copies removed) — 787 pairs, 186 techniques
+- [x] Full fine-tuning of bge-small on a CPU (17 min) — alerts Recall@5 0.327 → 0.449 (Δ +0.121, CI +0.047 to +0.196); technique-disjoint half 0.352 → 0.519; core 0.900 → 0.883 (not shown)
+- [ ] Fine-tune the cross-encoder on the GPU: it now lowers alert recall (0.243 → 0.196)
+- [ ] Publish the model (or build it in the demo image) before making it the default
+
 ## M3 — Cost-aware router (week 2)
 - [ ] Log cost/latency per query
 - [ ] Rule-based router v1
