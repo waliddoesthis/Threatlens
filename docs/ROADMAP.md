@@ -38,6 +38,7 @@ Each milestone ends with something measurable for the README. M0 to M2.5 are com
 - [x] Agent mode: seeded retrieval + 5 tools, bounded loop, citation check, UI trace — unit-tested; 4-question trial with llama3.1:8b on CPU only
 - [x] Agent vs pipeline on the full answer benchmark — faithfulness 0.910 vs 0.885 (Δ +0.026, CI −0.012 to +0.062: not shown), gold cited 0.726 vs 0.779 (not shown), latency 55.0 s vs 40.7 s (+14.3 s, CI +12.0 to +16.2). First agent left 81 of 117 answers uncited; gather-then-write brought that to 24. Pipeline stays the default
 - [x] Re-run the M2 answer eval through `ollama_chat/` on the pinned corpus — 117 questions: faithfulness 0.885, gold cited 0.779 (M2: 0.875 / 0.765 on 112); French faithfulness 0.47 → 0.95
+- [x] [Stable chunk ids in both dense stores](../eval/results/retrieval-step1-comparison.md) (117 questions, 6,133 chunks) — all 28 Recall@5 and MRR@10 scores fell within the saved 95% intervals. On the same corpus, Qdrant reproduced every original score. Chroma graph+translate Recall@5 was 0.926 vs 0.943 (paired Δ −0.017, 95% CI −0.043 to 0.000). A difference was not shown.
 **Deliverable:** alert benchmark chart + "follow the links" result in README.
 
 ## M2.6 — Encoder fine-tuned on command lines

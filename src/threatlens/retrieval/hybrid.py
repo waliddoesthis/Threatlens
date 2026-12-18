@@ -26,8 +26,18 @@ def rrf(rankings: list[list[int]], k: int = 60) -> list[tuple[int, float]]:
 class HybridRetriever:
     def __init__(self) -> None:
         idx = settings.index_dir
+        meta_path = idx / "meta.json"
+        meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
+        self._sparse_only = meta.get("sparse_only", False)
+        stores = meta.get("chunk_id_stores", [settings.vector_store])
+        if meta.get("id_scheme") != "chunk_id" or settings.vector_store not in stores:
+            raise RuntimeError(
+                f"Dense index at {idx} lacks stable chunk ids for {settings.vector_store}. "
+                "Please rebuild with python -m threatlens.index.build"
+            )
         with (idx / "chunks.jsonl").open(encoding="utf-8") as f:
             self.chunks = [Chunk(**json.loads(line)) for line in f]
+        self._positions = {c.chunk_id: i for i, c in enumerate(self.chunks)}
         with (idx / "bm25.pkl").open("rb") as f:
             self.bm25 = pickle.load(f)
         self._encoder = None
@@ -41,6 +51,8 @@ class HybridRetriever:
 
     def _load_dense(self) -> None:
         # loaded on first dense query, so BM25-only runs need no model download
+        if self._sparse_only:
+            raise RuntimeError("Sparse-only index, rebuild with python -m threatlens.index.build")
         if self._encoder is None:
             from sentence_transformers import SentenceTransformer
 
@@ -60,12 +72,13 @@ class HybridRetriever:
             embedding_prefixes(settings.embedding_model)[0] + query, normalize_embeddings=True
         )
         ids = self._store.search(qv, k)
-        if any(i >= len(self.chunks) for i in ids):
+        try:
+            return [self._positions[cid] for cid in ids]
+        except KeyError as exc:
             raise RuntimeError(
                 f"dense index at {settings.index_dir} is out of sync with chunks.jsonl "
-                f"({len(self.chunks)} chunks); rebuild it with `make index`"
-            )
-        return ids
+                f"(unknown chunk {exc.args[0]!r}), rebuild with python -m threatlens.index.build"
+            ) from exc
 
     def search(
         self, query: str, k: int | None = None, mode: str = "hybrid", also: str | None = None
