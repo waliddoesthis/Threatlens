@@ -15,7 +15,7 @@ from threatlens.config import settings
 from threatlens.index import COLLECTION, build, vectorstore
 from threatlens.index.vectorstore import ChromaStore, QdrantStore, VectorStore
 from threatlens.retrieval.hybrid import HybridRetriever
-from threatlens.schema import Chunk
+from threatlens.schema import Chunk, Document, write_jsonl
 
 IDS = ["attack:T1059.001#0", "kev:CVE-2024-3400#0", "attack:T1059.001#1"]
 VECS = np.eye(3, dtype="float32")
@@ -233,22 +233,31 @@ class FakeEncoder:
 
 
 @pytest.fixture
-def fixture_index(tmp_path, monkeypatch):
+def offline_encoder(tmp_path, monkeypatch):
     monkeypatch.setattr(settings, "data_dir", tmp_path)
     monkeypatch.setattr(settings, "index_path", tmp_path / "index")
     monkeypatch.setattr(settings, "vector_store", "qdrant")
     monkeypatch.setattr(settings, "passage_prefix", "passage: ")
-    chunks = [Chunk(cid, cid.split("#")[0], cid.split(":")[0], "Title", "Text") for cid in IDS]
-    monkeypatch.setattr(build, "load_chunks", lambda: chunks)
     monkeypatch.setitem(sys.modules, "tqdm", SimpleNamespace(tqdm=lambda seq, **kw: seq))
     monkeypatch.setitem(
         sys.modules,
         "sentence_transformers",
         SimpleNamespace(SentenceTransformer=lambda name: FakeEncoder()),
     )
+
+
+@pytest.fixture
+def offline_build(offline_encoder, monkeypatch):
     memory = MemoryStore()
     monkeypatch.setattr(vectorstore, "get_store", lambda: memory)
     return memory
+
+
+@pytest.fixture
+def fixture_index(offline_build, monkeypatch):
+    chunks = [Chunk(cid, cid.split("#")[0], cid.split(":")[0], "Title", "Text") for cid in IDS]
+    monkeypatch.setattr(build, "load_chunks", lambda: chunks)
+    return offline_build
 
 
 def test_build_and_retrieve_by_id_after_reordering(fixture_index):
@@ -291,3 +300,205 @@ def test_each_backend_needs_its_own_migration(fixture_index, monkeypatch):
     assert HybridRetriever().dense_search("query", 1) == [0]
     monkeypatch.setattr(settings, "vector_store", "qdrant")
     assert HybridRetriever().dense_search("query", 1) == [0]
+
+
+def _meta() -> dict:
+    return json.loads((settings.index_dir / "meta.json").read_text(encoding="utf-8"))
+
+
+def _write_docs(**texts: str) -> None:
+    docs = [Document(f"attack:{key}", "attack", key, text) for key, text in texts.items()]
+    write_jsonl(settings.processed_dir / "attack.jsonl", docs)
+
+
+def test_incremental_matches_fresh_build(offline_build, monkeypatch, tmp_path):
+    """The full rebuild is an independent reference for add, change, delete and reuse."""
+    _write_docs(A="old text", B="remove this", C="unchanged")
+    build.build()
+    full = _meta()
+    assert full["complete"] is True and full["incremental"] is False
+    assert (full["n_added"], full["n_changed"], full["n_deleted"]) == (3, 0, 0)
+    assert full["passage_prefix"] == "passage: "
+    assert full["query_prefix"] == build.embedding_prefixes(settings.embedding_model)[0]
+    unchanged = offline_build.rows["attack:C#0"]
+    embedded = []
+
+    def track(self, texts, normalize_embeddings):
+        embedded.extend(texts)
+        return VECS[: len(texts)]
+
+    monkeypatch.setattr(FakeEncoder, "encode", track)
+    _write_docs(C="unchanged", A="edited text", D="added text")
+    build.build(incremental=True)
+    updated = _meta()
+    assert updated["complete"] is True and updated["incremental"] is True
+    assert (updated["n_added"], updated["n_changed"], updated["n_deleted"]) == (1, 1, 1)
+    assert updated["built_at"] >= full["built_at"]
+    assert embedded == ["passage: edited text", "passage: added text"]
+    assert offline_build.rows["attack:C#0"] is unchanged
+    assert offline_build.ids() == {"attack:A#0", "attack:C#0", "attack:D#0"}
+    index = settings.index_dir
+    rebuilt = MemoryStore()
+    monkeypatch.setattr(vectorstore, "get_store", lambda: rebuilt)
+    monkeypatch.setattr(settings, "index_path", tmp_path / "fresh")
+    build.build()
+    assert offline_build.ids() == rebuilt.ids()
+    assert offline_build.hashes() == rebuilt.hashes()
+    for name in ("chunks.jsonl", "bm25.pkl"):
+        assert (index / name).read_bytes() == (settings.index_dir / name).read_bytes()
+
+
+@pytest.mark.parametrize("remove", [False, True])
+def test_no_embeddings_for_unchanged_or_deletion_only(offline_build, monkeypatch, remove):
+    _write_docs(A="keep", B="other")
+    build.build()
+    if remove:
+        _write_docs(A="keep")
+    monkeypatch.setitem(sys.modules, "sentence_transformers", None)
+    monkeypatch.setitem(sys.modules, "tqdm", None)
+    monkeypatch.setattr(offline_build, "upsert", lambda *args: pytest.fail("unexpected upsert"))
+    (settings.index_dir / "bm25.pkl").write_bytes(b"stale")
+    build.build(incremental=True)
+    meta = _meta()
+    assert (meta["n_added"], meta["n_changed"], meta["n_deleted"]) == (0, 0, int(remove))
+    assert meta["complete"] is True
+    assert len(offline_build.ids()) == (1 if remove else 2)
+    assert len(HybridRetriever().chunks) == len(offline_build.ids())
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("embedding_model", "other-model"),
+        ("query_prefix", "new query "),
+        ("passage_prefix", "new passage "),
+        ("chunk_size_words", 111),
+        ("chunk_overlap_words", 7),
+        ("vector_store", "chroma"),
+    ],
+)
+def test_incremental_mismatch_leaves_index_untouched(offline_build, monkeypatch, key, value):
+    _write_docs(A="old")
+    build.build()
+    index = settings.index_dir
+    original = {p: p.read_bytes() for p in index.iterdir() if p.is_file()}
+    _write_docs(A="edited")
+    monkeypatch.setattr(settings, key, value)
+    monkeypatch.setattr(vectorstore, "get_store", lambda: pytest.fail("opened incompatible store"))
+    with pytest.raises(SystemExit, match=f"{key}.*full rebuild"):
+        build.build(incremental=True)
+    assert {p: p.read_bytes() for p in index.iterdir() if p.is_file()} == original
+
+
+@pytest.mark.parametrize("missing", ["query_prefix", "passage_prefix", "complete"])
+def test_incremental_requires_compatibility_metadata(fixture_index, missing):
+    build.build()
+    meta = _meta()
+    del meta[missing]
+    path = settings.index_dir / "meta.json"
+    path.write_text(json.dumps(meta))
+    with pytest.raises(SystemExit, match="full rebuild"):
+        build.build(incremental=True)
+    assert _meta() == meta
+
+
+@pytest.mark.parametrize("incremental", [False, True])
+def test_crash_requires_full_recovery(offline_build, monkeypatch, incremental):
+    _write_docs(A="before")
+    build.build()
+    _write_docs(A="after", B="new")
+    original = offline_build.upsert
+
+    def interrupt(ids, vectors, metadatas):
+        assert _meta()["complete"] is False
+        original(ids[:1], vectors[:1], metadatas[:1])
+        raise OSError("interrupted during upsert")
+
+    with monkeypatch.context() as m:
+        m.setattr(offline_build, "upsert", interrupt)
+        with pytest.raises(OSError, match="interrupted"):
+            build.build(incremental=incremental)
+    assert _meta()["complete"] is False
+    with pytest.raises(SystemExit, match="incomplete.*full rebuild"):
+        build.build(incremental=True)
+    with pytest.raises(RuntimeError, match="Incomplete index"):
+        HybridRetriever()
+    build.build()
+    assert _meta()["complete"] is True
+    assert offline_build.ids() == {"attack:A#0", "attack:B#0"}
+
+
+def test_incomplete_if_sparse_write_fails(offline_build, monkeypatch):
+    _write_docs(A="before")
+    build.build()
+
+    def fail(*args):
+        assert _meta()["complete"] is False
+        raise OSError("disk full")
+
+    monkeypatch.setattr(build, "_write_sparse", fail)
+    with pytest.raises(OSError, match="disk full"):
+        build.build(incremental=True)
+    assert _meta()["complete"] is False
+
+
+def test_metadata_only_edit_updates_filter_payload(offline_build):
+    doc = Document("attack:A", "attack", "A", "same text", metadata={"platforms": ["Windows"]})
+    path = settings.processed_dir / "attack.jsonl"
+    write_jsonl(path, [doc])
+    build.build()
+    previous = offline_build.hashes()
+    doc.metadata.clear()
+    write_jsonl(path, [doc])
+    build.build(incremental=True)
+    assert offline_build.hashes() == previous
+    assert _meta()["n_changed"] == 1
+    assert "platforms" not in offline_build.rows["attack:A#0"][1]
+
+
+def test_incremental_requires_existing_dense_build(offline_build):
+    _write_docs(A="example")
+    with pytest.raises(SystemExit, match="full rebuild"):
+        build.build(incremental=True)
+    assert not settings.index_dir.exists()
+    build.build(sparse_only=True)
+    with pytest.raises(SystemExit, match="sparse-only"):
+        build.build(incremental=True)
+
+
+def test_incremental_reconciles_store_hashes_even_when_files_match(offline_build):
+    """The store itself determines what is missing, stale or obsolete."""
+    _write_docs(A="alpha", B="beta", C="gamma")
+    build.build()
+    expected = offline_build.hashes()
+    offline_build.delete(["attack:B#0"])
+    offline_build.upsert(
+        ["attack:A#0", "attack:obsolete#0"],
+        VECS[:2],
+        [{"content_hash": "stale"}, {"content_hash": "removed"}],
+    )
+    build.build(incremental=True)
+    assert offline_build.hashes() == expected
+    assert (_meta()["n_added"], _meta()["n_changed"], _meta()["n_deleted"]) == (1, 1, 1)
+
+
+@pytest.mark.parametrize("backend", ["qdrant", "chroma"])
+def test_incremental_reopens_local_store(offline_encoder, monkeypatch, backend):
+    pytest.importorskip("qdrant_client" if backend == "qdrant" else "chromadb")
+    monkeypatch.setattr(settings, "vector_store", backend)
+    _write_docs(A="old", B="removed", C="unchanged")
+    build.build()
+    _write_docs(A="edited", C="unchanged", D="added")
+    build.build(incremental=True)
+    meta = _meta()
+    assert (meta["n_added"], meta["n_changed"], meta["n_deleted"]) == (1, 1, 1)
+    store = vectorstore.get_store()
+    try:
+        assert store.hashes() == {
+            c.chunk_id: build.chunk_metadata(c, settings.embedding_model, meta["passage_prefix"])[
+                "content_hash"
+            ]
+            for c in build.load_chunks()
+        }
+    finally:
+        store.close()

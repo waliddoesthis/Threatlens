@@ -28,6 +28,8 @@ class HybridRetriever:
         idx = settings.index_dir
         meta_path = idx / "meta.json"
         meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
+        if meta.get("complete") is False:
+            raise RuntimeError("Incomplete index, rebuild with python -m threatlens.index.build")
         self._sparse_only = meta.get("sparse_only", False)
         stores = meta.get("chunk_id_stores", [settings.vector_store])
         if meta.get("id_scheme") != "chunk_id" or settings.vector_store not in stores:
