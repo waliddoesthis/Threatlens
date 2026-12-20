@@ -10,6 +10,39 @@ All public. Check each licence before redistributing data; the repo ships **code
 | SigmaHQ | detection rules (YAML) | https://github.com/SigmaHQ/sigma (archive of `master`) | YAML | Detection Rule License (DRL) 1.1 |
 | CERT-FR | French security advisories (avis, alertes) | https://cert.cyber.gouv.fr/feed/ (formerly www.cert.ssi.gouv.fr) | RSS | Licence Ouverte / Etalab |
 
+## Live update version checks
+
+Run `python -m threatlens.ingest.run --check` to compare the selected corpus's stored
+references with upstream, even in pinned mode. Add `--only attack kev` to limit the check.
+It reads version information over the network without invoking ingesters, downloading
+archives or full catalogs, or writing to disk. Each row ends with `changed`, `unchanged`
+or `unknown`. A readable remote version with no stored reference counts as changed.
+The summary counts each selected source once. Unreadable versions count toward the
+total but never toward the number changed. Probe errors go to standard error.
+
+For ATT&CK and Sigma, the probe requests just the `master` commit SHA. Anonymous requests
+work. Optionally set `GITHUB_TOKEN` for GitHub API calls. The source licences above still
+apply to the downloaded corpus.
+
+| Source | GitHub API endpoint | Format | Terms |
+|---|---|---|---|
+| MITRE ATT&CK | https://api.github.com/repos/mitre/cti/commits/master | SHA (`application/vnd.github.sha`) | GitHub API Terms |
+| SigmaHQ | https://api.github.com/repos/SigmaHQ/sigma/commits/master | SHA (`application/vnd.github.sha`) | GitHub API Terms |
+
+- **KEV** uses `catalogVersion`. If HEAD returns a matching ETag or Last-Modified,
+  reuse the verified version. Otherwise read up to 4 KiB of the catalog header to check
+  the version. An ETag change alone can leave the catalog unchanged.
+- **CERT-FR** reads the RSS feed to find the newest item ID and date. The check fetches
+  no individual advisory pages. In both modes the corpus combines pinned advisories,
+  the local archive and rolling RSS.
+
+For live ingestion, set `DATA_DIR=data/live` and `DATA_PIN=latest`, unset `INDEX_PATH`,
+then run `python -m threatlens.ingest.run`. The runner skips unchanged sources whose
+processed file exists. A changed or unavailable version triggers a fresh download.
+`--force` refreshes even unchanged sources. The manifest in `data/live/processed/` stores
+the successful version in `ref`, or `unknown` when it could not be established.
+If ingestion fails, the previous entry stays intact and the other sources continue.
+
 ## Pinned versions
 `make ingest` fetches fixed versions so a benchmark number can be reproduced later; they live in `src/threatlens/ingest/pins.py`. `DATA_PIN=latest` tracks upstream instead (fresh demo corpus). Each ingest writes `data/processed/manifest.json` (version, document count, hash per source), and the index and the eval reports copy it.
 

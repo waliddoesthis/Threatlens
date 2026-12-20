@@ -40,6 +40,7 @@ Each milestone ends with something measurable for the README. M0 to M2.5 are com
 - [x] Re-run the M2 answer eval through `ollama_chat/` on the pinned corpus — 117 questions: faithfulness 0.885, gold cited 0.779 (M2: 0.875 / 0.765 on 112); French faithfulness 0.47 → 0.95
 - [x] [Stable chunk ids in both dense stores](../eval/results/retrieval-step1-comparison.md) (117 questions, 6,133 chunks) — all 28 Recall@5 and MRR@10 scores fell within the saved 95% intervals. On the same corpus, Qdrant reproduced every original score. Chroma graph+translate Recall@5 was 0.926 vs 0.943 (paired Δ −0.017, 95% CI −0.043 to 0.000). A difference was not shown.
 - [x] [Incremental builds](../eval/results/incremental-build.md) — local Qdrant on CPU, 6,133 chunks. Full build 423.58 s, unchanged 2.89 s (0 embedded), 50 edited KEV documents 19.47 s (50 embedded). Interrupted builds require a full rebuild.
+- [x] [Source version checks](DATA_SOURCES.md#live-update-version-checks) — offline repeat run skipped all 4 unchanged sources. Rotating only KEV's ETag triggered 0 full downloads. `ingest.run --check` compares stored and upstream versions without writing.
 **Deliverable:** alert benchmark chart + "follow the links" result in README.
 
 ## M2.6 — Encoder fine-tuned on command lines

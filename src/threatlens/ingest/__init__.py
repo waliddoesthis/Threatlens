@@ -10,6 +10,21 @@ from threatlens.config import settings
 USER_AGENT = "ThreatLens/0.1 (portfolio research project)"
 
 
+def github_master_sha(repo: str) -> str:
+    """Track what the live ingesters fetch without downloading a commit's full diff."""
+    headers = {"User-Agent": USER_AGENT, "Accept": "application/vnd.github.sha"}
+    if settings.github_token:
+        headers["Authorization"] = f"Bearer {settings.github_token}"
+    response = httpx.get(
+        f"https://api.github.com/repos/{repo}/commits/master", headers=headers, timeout=15
+    )
+    response.raise_for_status()
+    sha = response.text.strip()
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise ValueError(f"Invalid commit SHA for {repo}")
+    return sha
+
+
 def download(url: str, dest: Path, *, force: bool = False) -> Path:
     """Download `url` to `dest` (cached unless force=True)."""
     if dest.exists() and not force:

@@ -4,10 +4,14 @@ import json
 from urllib.parse import quote
 
 from threatlens.config import settings
-from threatlens.ingest import clean_stix_text, download, pins, processed_path
+from threatlens.ingest import clean_stix_text, download, github_master_sha, pins, processed_path
 from threatlens.schema import Document, write_jsonl
 
 _URL = "https://raw.githubusercontent.com/mitre/cti/{ref}/enterprise-attack/enterprise-attack.json"
+
+
+def remote_version() -> str:
+    return github_master_sha("mitre/cti")
 
 
 def source_url() -> str:

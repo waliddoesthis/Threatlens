@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     data_dir: Path = Path("data")
     index_path: Path | None = None  # default data/index; the M2 ablations build one per config
     nvd_api_key: str = ""
+    github_token: str = ""
     data_pin: str = "pinned"  # pinned (versions in ingest/pins.py) | latest (track upstream)
 
     # Agent

@@ -92,11 +92,37 @@ def fetch_advisory(ref: str) -> Document:
     return parse_advisory_html(ref, r.text)
 
 
+def _feed() -> feedparser.FeedParserDict:
+    # Fetch with httpx to honour proxies and raise on HTTP errors.
+    r = httpx.get(URL, headers={"User-Agent": USER_AGENT}, follow_redirects=True, timeout=60)
+    r.raise_for_status()
+    feed = feedparser.parse(r.content)
+    if not feed.entries:
+        raise RuntimeError("CERT-FR feed returned no entries")
+    return feed
+
+
+def _item_ref(entry: dict) -> str:
+    return entry.get("link", "").rstrip("/").rsplit("/", 1)[-1] or entry.get("id", "")
+
+
+def remote_version() -> str:
+    """Include the date so a revision to the newest advisory is visible."""
+    # Read the actual RSS fields without feedparser's deprecated published -> updated alias.
+    entries = [dict(entry) for entry in _feed().entries]
+    newest = max(entries, key=lambda e: e.get("updated_parsed") or e.get("published_parsed") or ())
+    ref = _item_ref(newest)
+    date = newest.get("updated") or newest.get("published")
+    if not ref or not date or not (newest.get("updated_parsed") or newest.get("published_parsed")):
+        raise ValueError("Missing CERT-FR item id or date")
+    return f"{ref} {date}"
+
+
 def parse(feed) -> list[Document]:
     docs = []
     for e in feed.entries:
         link = e.get("link", "")
-        ref = link.rstrip("/").rsplit("/", 1)[-1] or e.get("id", "")
+        ref = _item_ref(e)
         summary = _TAGS.sub(" ", e.get("summary", "")).strip()
         text = (
             f"CERT-FR {ref}: {e.get('title', '')}\nPublished: {e.get('published', '')}\n\n{summary}"
@@ -115,12 +141,7 @@ def parse(feed) -> list[Document]:
 
 
 def ingest(force: bool = False) -> int:
-    # fetch with httpx (honours proxies, raises on HTTP errors) instead of feedparser's own fetcher
-    r = httpx.get(URL, headers={"User-Agent": USER_AGENT}, follow_redirects=True, timeout=60)
-    r.raise_for_status()
-    docs = parse(feedparser.parse(r.content))
-    if not docs:
-        raise RuntimeError("CERT-FR feed returned no entries")
+    docs = parse(_feed())
     merged = {d.id: d for d in docs}
     for ref in pins.CERTFR_PINNED:
         if f"certfr:{ref}" in merged:

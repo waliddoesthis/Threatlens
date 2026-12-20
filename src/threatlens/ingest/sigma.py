@@ -14,11 +14,15 @@ import httpx
 import yaml
 
 from threatlens.config import settings
-from threatlens.ingest import clean_stix_text, download, pins, processed_path
+from threatlens.ingest import clean_stix_text, download, github_master_sha, pins, processed_path
 from threatlens.schema import Document, write_jsonl
 
 _URL = "https://github.com/SigmaHQ/sigma/archive/refs/{kind}/{ref}.zip"
 GIT_URL = "https://github.com/SigmaHQ/sigma"
+
+
+def remote_version() -> str:
+    return github_master_sha("SigmaHQ/sigma")
 
 
 def _git_ref() -> str:
