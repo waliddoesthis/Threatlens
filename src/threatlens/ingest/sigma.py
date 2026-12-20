@@ -14,8 +14,8 @@ import httpx
 import yaml
 
 from threatlens.config import settings
-from threatlens.ingest import clean_stix_text, download, github_master_sha, pins, processed_path
-from threatlens.schema import Document, write_jsonl
+from threatlens.ingest import clean_stix_text, download, github_master_sha, pins, write_processed
+from threatlens.schema import Document
 
 _URL = "https://github.com/SigmaHQ/sigma/archive/refs/{kind}/{ref}.zip"
 GIT_URL = "https://github.com/SigmaHQ/sigma"
@@ -37,7 +37,12 @@ def rule_to_doc(rule: dict, path: str, ref: str = "master") -> Document | None:
         t.split(".", 1)[1].upper() for t in tags if t.startswith("attack.t") and t[8:9].isdigit()
     ]
     logsource = rule.get("logsource", {}) or {}
-    detection = yaml.safe_dump(rule.get("detection", {}), sort_keys=False, allow_unicode=True)
+    if not pins.pinned():
+        techniques.sort()
+        logsource = dict(sorted(logsource.items()))
+    detection = yaml.safe_dump(
+        rule.get("detection", {}), sort_keys=not pins.pinned(), allow_unicode=True
+    )
     text = (
         f"Sigma rule: {rule['title']}\nLevel: {rule.get('level', '')}  "
         f"Status: {rule.get('status', '')}\n"
@@ -115,4 +120,4 @@ def parse_files(files: Iterator[tuple[str, bytes]], ref: str = "master") -> list
 
 
 def ingest(force: bool = False) -> int:
-    return write_jsonl(processed_path("sigma"), parse_files(_fetch(force), _git_ref()))
+    return write_processed("sigma", parse_files(_fetch(force), _git_ref()))

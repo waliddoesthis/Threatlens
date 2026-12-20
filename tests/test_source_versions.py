@@ -136,6 +136,23 @@ def test_live_repeated_then_changed(live, upstream, capsys):
     assert updated["certfr"] == manifest["certfr"]
 
 
+def test_reingesting_identical_sources_yields_empty_diffs(upstream):
+    cli()
+    folder = settings.data_dir / "changes"
+    first = set(folder.glob("*.json"))
+    assert len(first) == 1
+    initial = json.loads(next(iter(first)).read_bytes())
+    assert sum(len(delta["added"]) for delta in initial.values()) == 5
+    cli()
+    assert set(folder.glob("*.json")) == first  # all four skipped
+    cli("--force")
+    assert upstream["downloads"] == ["attack", "kev", "sigma"] * 2
+    (second,) = set(folder.glob("*.json")) - first
+    assert json.loads(second.read_bytes()) == {
+        name: {"added": [], "changed": [], "removed": []} for name in run.INGESTERS
+    }
+
+
 def test_rotated_etag_is_not_a_catalog_version(live, upstream):
     cli("--only", "kev")
     original = json.loads(live.read_bytes())["kev"]
@@ -229,6 +246,8 @@ def test_unknown_version_forces_ingest_even_with_a_cache(live, upstream, monkeyp
 
 def test_failed_ingest_preserves_manifest_and_continues(live, upstream, monkeypatch):
     cli("--only", "attack")
+    folder = settings.data_dir / "changes"
+    first = set(folder.glob("*.json"))
     original = json.loads(live.read_bytes())["attack"]
     upstream["sha"] = "b" * 40
     failed = Mock(side_effect=httpx.TimeoutException("timeout"))
@@ -238,6 +257,8 @@ def test_failed_ingest_preserves_manifest_and_continues(live, upstream, monkeypa
     manifest = json.loads(live.read_bytes())
     assert manifest["attack"] == original
     assert manifest["sigma"]["ref"] == "b" * 40
+    (second,) = set(folder.glob("*.json")) - first
+    assert set(json.loads(second.read_bytes())) == {"sigma"}
 
 
 def test_check_reads_only_versions(live, upstream, capsys, monkeypatch):
@@ -296,6 +317,7 @@ def test_pinned_ingest_uses_existing_cache_without_probes(live, monkeypatch):
     monkeypatch.setattr(settings, "data_pin", "pinned")
     cli("--only", "attack")
     assert json.loads(live.read_bytes())["attack"]["ref"] == pins.ATTACK_TAG
+    assert not (settings.data_dir / "changes").exists()
 
 
 @pytest.mark.parametrize("path", ["data", "data/index/child", "data/processed/child"])

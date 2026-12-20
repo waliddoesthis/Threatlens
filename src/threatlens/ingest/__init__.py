@@ -2,10 +2,12 @@
 
 import re
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import httpx
 
 from threatlens.config import settings
+from threatlens.schema import Document, write_jsonl
 
 USER_AGENT = "ThreatLens/0.1 (portfolio research project)"
 
@@ -42,6 +44,21 @@ def download(url: str, dest: Path, *, force: bool = False) -> Path:
 
 def processed_path(source: str) -> Path:
     return settings.processed_dir / f"{source}.jsonl"
+
+
+def write_processed(source: str, docs: list[Document]) -> int:
+    """Keep the previous live snapshot intact if validation or serialization fails."""
+    path = processed_path(source)
+    if settings.data_pin != "latest":
+        return write_jsonl(path, docs)
+    if len({doc.id for doc in docs}) != len(docs):
+        raise ValueError(f"Duplicate document ids in {source}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=path.parent) as temp:
+        staged = Path(temp) / path.name
+        n = write_jsonl(staged, docs)
+        staged.replace(path)
+    return n
 
 
 _STIX_CITATION = re.compile(r"\s*\(Citation: [^)]*\)")

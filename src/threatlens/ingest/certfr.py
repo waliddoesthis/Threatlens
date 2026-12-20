@@ -12,8 +12,8 @@ from html import unescape
 import feedparser
 import httpx
 
-from threatlens.ingest import USER_AGENT, pins, processed_path
-from threatlens.schema import Document, read_jsonl, write_jsonl
+from threatlens.ingest import USER_AGENT, pins, processed_path, write_processed
+from threatlens.schema import Document, read_jsonl
 
 # CERT-FR moved from www.cert.ssi.gouv.fr (now a redirect) to cert.cyber.gouv.fr in 2026
 URL = "https://cert.cyber.gouv.fr/feed/"
@@ -38,6 +38,8 @@ def parse_advisory_json(ref: str, data: dict) -> Document:
     """One advisory from CERT-FR's `<url>/json/` endpoint."""
     title = data.get("title", ref)
     revisions = data.get("revisions") or [{}]
+    if not pins.pinned():
+        revisions = sorted(revisions, key=lambda r: r.get("revision_date") or "9999")
     lines = [
         f"CERT-FR {ref}: {title}",
         f"Published: {revisions[0].get('revision_date', '')[:10]}",
@@ -47,6 +49,10 @@ def parse_advisory_json(ref: str, data: dict) -> Document:
     risks = [r.get("description", "") for r in data.get("risks") or []]
     systems = [s.get("description", "") for s in data.get("affected_systems") or []]
     cves = [c.get("name", "") for c in data.get("cves") or []]
+    if not pins.pinned():
+        risks.sort()
+        systems.sort()
+        cves.sort()
     if risks:
         lines.append("Risques : " + " ; ".join(risks))
     if systems:
@@ -156,4 +162,4 @@ def ingest(force: bool = False) -> int:
     if path.exists():
         for old in read_jsonl(path):
             merged.setdefault(old.id, old)
-    return write_jsonl(path, sorted(merged.values(), key=lambda d: d.id))
+    return write_processed("certfr", sorted(merged.values(), key=lambda d: d.id))

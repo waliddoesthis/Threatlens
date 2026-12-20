@@ -6,8 +6,8 @@ import re
 import httpx
 
 from threatlens.config import settings
-from threatlens.ingest import USER_AGENT, download, pins, processed_path
-from threatlens.schema import Document, write_jsonl
+from threatlens.ingest import USER_AGENT, download, pins, write_processed
+from threatlens.schema import Document
 
 URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
 # Official CISA mirror on GitHub, used if cisa.gov refuses the request
@@ -50,12 +50,15 @@ def parse(catalog: dict) -> list[Document]:
     docs = []
     for v in catalog.get("vulnerabilities", []):
         cve = v["cveID"]
+        cwes = v.get("cwes") or []
+        if not pins.pinned():
+            cwes = sorted(cwes)
         text = (
             f"{cve} — {v.get('vulnerabilityName', '')}\n"
             f"Vendor/product: {v.get('vendorProject', '')} {v.get('product', '')}\n"
             f"KNOWN EXPLOITED IN THE WILD (CISA KEV), added {v.get('dateAdded', '')}.\n"
             f"Known ransomware use: {v.get('knownRansomwareCampaignUse', 'Unknown')}\n"
-            f"CWE: {', '.join(v.get('cwes', []) or [])}\n\n"
+            f"CWE: {', '.join(cwes)}\n\n"
             f"{v.get('shortDescription', '')}\n\nRequired action: {v.get('requiredAction', '')}"
         )
         docs.append(
@@ -83,11 +86,11 @@ def ingest(force: bool = False) -> int:
         dest = settings.raw_dir / f"kev-{pins.ref('kev')}.json"
         raw = download(MIRROR.format(ref=pins.KEV_COMMIT), dest, force=force)
         docs = parse(json.loads(raw.read_text(encoding="utf-8")))
-        return write_jsonl(processed_path("kev"), docs)
+        return write_processed("kev", docs)
     dest = settings.raw_dir / "kev.json"
     try:
         raw = download(URL, dest, force=force)
     except httpx.HTTPError as e:
         print(f"[kev] cisa.gov failed ({e}); using GitHub mirror")
         raw = download(MIRROR.format(ref="main"), dest, force=True)
-    return write_jsonl(processed_path("kev"), parse(json.loads(raw.read_text(encoding="utf-8"))))
+    return write_processed("kev", parse(json.loads(raw.read_text(encoding="utf-8"))))

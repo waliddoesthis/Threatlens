@@ -4,8 +4,8 @@ import json
 from urllib.parse import quote
 
 from threatlens.config import settings
-from threatlens.ingest import clean_stix_text, download, github_master_sha, pins, processed_path
-from threatlens.schema import Document, write_jsonl
+from threatlens.ingest import clean_stix_text, download, github_master_sha, pins, write_processed
+from threatlens.schema import Document
 
 _URL = "https://raw.githubusercontent.com/mitre/cti/{ref}/enterprise-attack/enterprise-attack.json"
 
@@ -67,6 +67,9 @@ def parse(bundle: dict) -> list[Document]:
         if typ == "attack-pattern":
             tactics = [p["phase_name"] for p in obj.get("kill_chain_phases", [])]
             platforms = obj.get("x_mitre_platforms", [])
+            if not pins.pinned():
+                tactics = sorted(tactics)
+                platforms = sorted(platforms)
             detection = clean_stix_text(obj.get("x_mitre_detection", ""))
             text = (
                 f"ATT&CK technique {ext_id}: {name}\n"
@@ -103,4 +106,4 @@ def ingest(force: bool = False) -> int:
         source_url(), settings.raw_dir / f"enterprise-attack-{pins.ref('attack')}.json", force=force
     )
     bundle = json.loads(raw.read_text(encoding="utf-8"))
-    return write_jsonl(processed_path("attack"), parse(bundle))
+    return write_processed("attack", parse(bundle))

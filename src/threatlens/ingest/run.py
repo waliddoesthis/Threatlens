@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from threatlens.config import settings
-from threatlens.ingest import attack, certfr, kev, pins, processed_path, sigma
+from threatlens.ingest import attack, certfr, diff, kev, pins, processed_path, sigma
 
 INGESTERS = {"attack": attack, "kev": kev, "sigma": sigma, "certfr": certfr}
 
@@ -18,8 +18,12 @@ def _guard_live_paths() -> None:
     if settings.index_path is not None:
         raise SystemExit("Unset INDEX_PATH before live ingestion")
     data = Path(__file__).resolve().parents[3] / "data"
-    for path in (settings.index_dir, settings.raw_dir, settings.processed_dir):
-        if any(path.resolve().is_relative_to((data / d).resolve()) for d in ("index", "processed")):
+    root = settings.data_dir.resolve()
+    for path in (settings.index_dir, settings.raw_dir, settings.processed_dir, root / "changes"):
+        resolved = path.resolve()
+        if not resolved.is_relative_to(root):
+            raise SystemExit(f"Live path must stay under DATA_DIR: {path}")
+        if any(resolved.is_relative_to((data / d).resolve()) for d in ("index", "processed")):
             raise SystemExit("Use DATA_DIR=data/live to keep the pinned corpus untouched")
 
 
@@ -58,23 +62,21 @@ def _check(names: list[str], manifest: dict) -> None:
     print(f"{changed} of {len(rows)} {noun} changed")
 
 
-def _ingest(name: str, stored: dict, *, force: bool) -> dict | None:
+def _ingest(name: str, stored: dict, *, force: bool) -> tuple[dict | None, diff.SourceDiff | None]:
     """Keep the pinned cache policy and force fresh downloads for live changes."""
     validator = None
+    path = processed_path(name)
+    before = None
     if pins.pinned():
         version = pins.ref(name)
     else:
         version, validator = _probe(name, stored)
-        if (
-            not force
-            and version
-            and version == stored.get("ref")
-            and processed_path(name).is_file()
-        ):
+        if not force and version and version == stored.get("ref") and path.is_file():
             print(f"[skip] {name:7s} unchanged ({version})")
             if validator and validator != stored.get("validator"):
-                return {**stored, "validator": validator}
-            return None
+                return {**stored, "validator": validator}, None
+            return None, None
+        before = diff.document_hashes(path) if path.exists() else {}
         force = True
 
     n = INGESTERS[name].ingest(force=force)
@@ -87,13 +89,14 @@ def _ingest(name: str, stored: dict, *, force: bool) -> dict | None:
     entry = {
         "ref": version or "unknown",
         "documents": n,
-        "sha256": hashlib.sha256(processed_path(name).read_bytes()).hexdigest()[:16],
+        "sha256": hashlib.sha256(path.read_bytes()).hexdigest()[:16],
         "ingested_at": datetime.now(UTC).strftime("%Y-%m-%d"),
     }
     if validator:
         entry["validator"] = validator
+    delta = diff.compare(before, diff.document_hashes(path)) if before is not None else None
     print(f"[ok] {name:7s} {n:6d} documents  ({entry['ref']})")
-    return entry
+    return entry, delta
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -114,13 +117,18 @@ def main(argv: list[str] | None = None) -> None:
         return
 
     updates = {}
-    for name in args.only:
+    changes = {}
+    for name in dict.fromkeys(args.only):
         try:
-            entry = _ingest(name, manifest.get(name, {}), force=args.force)
+            entry, delta = _ingest(name, manifest.get(name, {}), force=args.force)
             if entry is not None:
                 updates[name] = entry
+            if delta is not None:
+                changes[name] = delta
         except Exception as e:  # keep going if one source is down
             print(f"[!!] {name:7s} failed: {e}")
+    if changes:
+        print(f"Document changes: {diff.write_report(changes)}")
     if updates:
         tmp = path.with_suffix(".json.tmp")
         tmp.write_text(json.dumps(manifest | updates, indent=2), encoding="utf-8")

@@ -43,6 +43,15 @@ processed file exists. A changed or unavailable version triggers a fresh downloa
 the successful version in `ref`, or `unknown` when it could not be established.
 If ingestion fails, the previous entry stays intact and the other sources continue.
 
+### Document changes
+
+After at least one successful live ingestion, the runner writes
+`DATA_DIR/changes/YYYY-MM-DDTHHMMSS.json` in UTC. Runs in the same second get suffixes
+such as `_001`. Each refreshed source has sorted `added`, `changed` and `removed` ID lists.
+The first ingestion lists all IDs as added. A forced refresh of identical data produces
+three empty lists. Skipped and failed sources are absent. A check or an entirely skipped
+run creates no report. These reports do not modify the index.
+
 ## Pinned versions
 `make ingest` fetches fixed versions so a benchmark number can be reproduced later; they live in `src/threatlens/ingest/pins.py`. `DATA_PIN=latest` tracks upstream instead (fresh demo corpus). Each ingest writes `data/processed/manifest.json` (version, document count, hash per source), and the index and the eval reports copy it.
 
