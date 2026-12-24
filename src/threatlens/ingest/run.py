@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import sys
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -13,7 +14,16 @@ from threatlens.ingest import attack, certfr, diff, kev, pins, processed_path, s
 INGESTERS = {"attack": attack, "kev": kev, "sigma": sigma, "certfr": certfr}
 
 
-def _guard_live_paths() -> None:
+@dataclass
+class IngestResult:
+    """Keep the current run's changes distinct from earlier reports on disk."""
+
+    manifest: dict
+    changes: dict[str, diff.SourceDiff]
+    failed: set[str]
+
+
+def guard_live_paths() -> None:
     """Keep live downloads and processed files out of the benchmark directories."""
     if settings.index_path is not None:
         raise SystemExit("Unset INDEX_PATH before live ingestion")
@@ -72,7 +82,6 @@ def _ingest(name: str, stored: dict, *, force: bool) -> tuple[dict | None, diff.
     else:
         version, validator = _probe(name, stored)
         if not force and version and version == stored.get("ref") and path.is_file():
-            print(f"[skip] {name:7s} unchanged ({version})")
             if validator and validator != stored.get("validator"):
                 return {**stored, "validator": validator}, None
             return None, None
@@ -95,8 +104,46 @@ def _ingest(name: str, stored: dict, *, force: bool) -> tuple[dict | None, diff.
     if validator:
         entry["validator"] = validator
     delta = diff.compare(before, diff.document_hashes(path)) if before is not None else None
-    print(f"[ok] {name:7s} {n:6d} documents  ({entry['ref']})")
     return entry, delta
+
+
+def read_manifest() -> dict:
+    path = settings.processed_dir / "manifest.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def refresh(names: list[str], *, force: bool = False, verbose: bool = False) -> IngestResult:
+    """Share one probe and ingestion pass between the two commands."""
+    if not pins.pinned():
+        guard_live_paths()
+    manifest = read_manifest()
+    dirty = False
+    changes = {}
+    failed = set()
+    for name in dict.fromkeys(names):
+        try:
+            entry, delta = _ingest(name, manifest.get(name, {}), force=force)
+        except Exception as e:  # keep going if one source is down
+            failed.add(name)
+            print(f"[!!] {name:7s} failed: {e}", file=sys.stderr)
+            continue
+        if entry is not None:
+            manifest[name] = entry
+            dirty = True
+        if delta is not None:
+            changes[name] = delta
+        if verbose:
+            status = "ok" if pins.pinned() or delta is not None else "skip"
+            m = manifest[name]
+            print(f"[{status}] {name:7s} {m['documents']:6d} documents  ({m['ref']})")
+    if changes:
+        print(f"Document changes: {diff.write_report(changes)}")
+    if dirty:
+        path = settings.processed_dir / "manifest.json"
+        tmp = path.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+        tmp.replace(path)
+    return IngestResult(manifest, changes, failed)
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -108,31 +155,10 @@ def main(argv: list[str] | None = None) -> None:
     )
     p.add_argument("--only", nargs="*", choices=list(INGESTERS), default=list(INGESTERS))
     args = p.parse_args(argv)
-    if not args.check and not pins.pinned():
-        _guard_live_paths()
-    path = settings.processed_dir / "manifest.json"
-    manifest = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     if args.check:
-        _check(args.only, manifest)
-        return
-
-    updates = {}
-    changes = {}
-    for name in dict.fromkeys(args.only):
-        try:
-            entry, delta = _ingest(name, manifest.get(name, {}), force=args.force)
-            if entry is not None:
-                updates[name] = entry
-            if delta is not None:
-                changes[name] = delta
-        except Exception as e:  # keep going if one source is down
-            print(f"[!!] {name:7s} failed: {e}")
-    if changes:
-        print(f"Document changes: {diff.write_report(changes)}")
-    if updates:
-        tmp = path.with_suffix(".json.tmp")
-        tmp.write_text(json.dumps(manifest | updates, indent=2), encoding="utf-8")
-        tmp.replace(path)
+        _check(args.only, read_manifest())
+    else:
+        refresh(args.only, force=args.force, verbose=True)
 
 
 if __name__ == "__main__":

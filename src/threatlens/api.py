@@ -4,7 +4,7 @@ import json
 from collections.abc import Iterator
 from dataclasses import asdict
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
@@ -27,8 +27,15 @@ def health() -> dict:
 @app.post("/ask")
 def ask(req: AskRequest) -> dict:
     from threatlens.pipeline import answer
+    from threatlens.retrieval.hybrid import IndexUpdating, refresh_retriever
 
-    return answer(req.question, force_model=req.force_model, mode=req.mode).to_dict()
+    try:
+        refresh_retriever()
+        return answer(req.question, force_model=req.force_model, mode=req.mode).to_dict()
+    except IndexUpdating as exc:
+        raise HTTPException(
+            status_code=503, detail="Index unavailable, retry after the update"
+        ) from exc
 
 
 def _wire(ev: dict) -> dict:
@@ -44,9 +51,11 @@ def _wire(ev: dict) -> dict:
 def ask_stream(req: AskRequest) -> StreamingResponse:
     """Server-sent events: sources, then (agent mode) steps, then tokens, then the full Answer."""
     from threatlens.pipeline import answer_events
+    from threatlens.retrieval.hybrid import refresh_retriever
 
     def sse() -> Iterator[str]:
         try:
+            refresh_retriever()
             for ev in answer_events(req.question, force_model=req.force_model, mode=req.mode):
                 yield f"data: {json.dumps(_wire(ev), ensure_ascii=False)}\n\n"
         except Exception as e:  # the 200 is already sent: report the failure in the stream

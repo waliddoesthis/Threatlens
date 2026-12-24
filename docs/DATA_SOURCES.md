@@ -12,6 +12,39 @@ All public. Check each licence before redistributing data; the repo ships **code
 
 ## Live update version checks
 
+Use `make update` from the repository root to refresh the live corpus and its index.
+The target sets the two live settings for this command. In PowerShell without Make,
+run the same command in a shell configured for the live corpus.
+
+```powershell
+$env:DATA_DIR = 'data/live'
+$env:DATA_PIN = 'latest'
+python -m threatlens.update
+```
+
+Leave `INDEX_PATH` unset in the environment and in `.env`. Before making requests or
+writing files, the updater rejects a different directory, pinned mode, any index
+override, or an index resolving into the pinned `data/index/` tree.
+
+The first run builds `data/live/index/` in full. Subsequent runs apply non-empty
+document changes incrementally. An incomplete index triggers a full recovery build.
+If a source fails, other sources still run and the command exits with an error.
+Each summary shows document count, additions (+), edits (~), removals (-) and version.
+
+`data/live/manifest.json` records the UTC `last_checked_at` on every run. Each entry
+in `sources` identifies the last ingestion date, version and check status. A failed
+check is distinct from a successful unchanged check. The processed manifest remains
+the record of successful ingestions. When nothing changes, the updater skips the
+build and leaves `built_at` alone.
+
+The updater holds `data/live/update.lock` through the entire run. An abandoned marker
+older than two hours can be reclaimed. The API can read the live index using
+`INDEX_PATH=data/live/index` in a separate process. Use one live API worker with
+embedded Qdrant. During an index write, retry requests that report an unavailable
+index. The next request after a build reloads the graph and retriever automatically.
+
+### Check without updating
+
 Run `python -m threatlens.ingest.run --check` to compare the selected corpus's stored
 references with upstream, even in pinned mode. Add `--only attack kev` to limit the check.
 It reads version information over the network without invoking ingesters, downloading

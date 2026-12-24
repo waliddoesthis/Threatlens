@@ -1,10 +1,15 @@
-.PHONY: finetune install ingest index api ui eval eval-alerts eval-ablation eval-answers eval-answers-agent eval-stream plots test lint docker
+.PHONY: finetune install ingest update index api ui eval eval-alerts eval-ablation eval-answers eval-answers-agent eval-stream plots test lint docker
 
 install:
 	pip install -e ".[dev]"
 
 ingest:
 	python -m threatlens.ingest.run
+
+update: export DATA_DIR = data/live
+update: export DATA_PIN = latest
+update:
+	python -m threatlens.update
 
 index:
 	python -m threatlens.index.build
