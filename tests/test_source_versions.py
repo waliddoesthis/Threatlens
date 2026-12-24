@@ -166,7 +166,8 @@ def test_rotated_etag_is_not_a_catalog_version(live, upstream):
 
 def test_kev_records_actual_catalog_not_probe(live, upstream):
     upstream["actual"] = "2025.12.31"
-    cli("--only", "kev")
+    result = run.refresh(["kev"])
+    assert "kev" not in result.confirmed
     entry = json.loads(live.read_bytes())["kev"]
     assert entry["ref"] == "2025.12.31" and "validator" not in entry
 
@@ -183,7 +184,8 @@ def test_kev_head_timeout_forces_ingest_and_clears_validator(live, upstream, mon
     cli("--only", "kev")
     monkeypatch.setattr(httpx, "head", Mock(side_effect=httpx.TimeoutException("timeout")))
     upstream["catalog"] = "2026.01.03"
-    cli("--only", "kev")
+    result = run.refresh(["kev"])
+    assert "kev" not in result.confirmed
     assert upstream["downloads"] == ["kev", "kev"]
     entry = json.loads(live.read_bytes())["kev"]
     assert entry["ref"] == "2026.01.03" and "validator" not in entry

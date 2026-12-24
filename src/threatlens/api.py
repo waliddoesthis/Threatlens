@@ -9,6 +9,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from threatlens import __version__
+from threatlens.freshness import source_report
 
 app = FastAPI(title="ThreatLens", version=__version__)
 
@@ -22,6 +23,12 @@ class AskRequest(BaseModel):
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok", "version": __version__}
+
+
+@app.get("/sources")
+def sources() -> dict:
+    """Expose the same freshness information to remote and in-process clients."""
+    return source_report()
 
 
 @app.post("/ask")

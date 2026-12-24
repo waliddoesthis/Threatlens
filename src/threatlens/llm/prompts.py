@@ -1,5 +1,6 @@
 """Prompt templates. The system prompt sets an explicit instruction hierarchy (M4 defence)."""
 
+from threatlens.freshness import corpus_line
 from threatlens.schema import RetrievedChunk
 
 SYSTEM = """You are ThreatLens, an assistant for SOC and CTI analysts.
@@ -29,4 +30,6 @@ def build_context(chunks: list[RetrievedChunk]) -> str:
 
 def build_messages(question: str, chunks: list[RetrievedChunk]) -> list[dict]:
     user = f"SOURCES:\n{build_context(chunks)}\n\nQUESTION:\n{question}"
+    if line := corpus_line():
+        user = f"{line}\n{user}"
     return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]

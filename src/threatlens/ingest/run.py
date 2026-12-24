@@ -21,6 +21,7 @@ class IngestResult:
     manifest: dict
     changes: dict[str, diff.SourceDiff]
     failed: set[str]
+    confirmed: set[str]
 
 
 def guard_live_paths() -> None:
@@ -72,7 +73,9 @@ def _check(names: list[str], manifest: dict) -> None:
     print(f"{changed} of {len(rows)} {noun} changed")
 
 
-def _ingest(name: str, stored: dict, *, force: bool) -> tuple[dict | None, diff.SourceDiff | None]:
+def _ingest(
+    name: str, stored: dict, *, force: bool
+) -> tuple[dict | None, diff.SourceDiff | None, bool]:
     """Keep the pinned cache policy and force fresh downloads for live changes."""
     validator = None
     path = processed_path(name)
@@ -83,17 +86,20 @@ def _ingest(name: str, stored: dict, *, force: bool) -> tuple[dict | None, diff.
         version, validator = _probe(name, stored)
         if not force and version and version == stored.get("ref") and path.is_file():
             if validator and validator != stored.get("validator"):
-                return {**stored, "validator": validator}, None
-            return None, None
+                return {**stored, "validator": validator}, None, True
+            return None, None, True
         before = diff.document_hashes(path) if path.exists() else {}
         force = True
 
     n = INGESTERS[name].ingest(force=force)
+    # A fallback download can succeed even though the upstream check failed.
+    confirmed = bool(version)
     if name == "kev" and not pins.pinned():
         # A mirror fallback or a change between requests can yield a different catalog.
         actual = kev.downloaded_version()
         if actual != version:
             validator = None
+            confirmed = False
         version = actual
     entry = {
         "ref": version or "unknown",
@@ -104,7 +110,7 @@ def _ingest(name: str, stored: dict, *, force: bool) -> tuple[dict | None, diff.
     if validator:
         entry["validator"] = validator
     delta = diff.compare(before, diff.document_hashes(path)) if before is not None else None
-    return entry, delta
+    return entry, delta, confirmed
 
 
 def read_manifest() -> dict:
@@ -120,13 +126,16 @@ def refresh(names: list[str], *, force: bool = False, verbose: bool = False) -> 
     dirty = False
     changes = {}
     failed = set()
+    confirmed = set()
     for name in dict.fromkeys(names):
         try:
-            entry, delta = _ingest(name, manifest.get(name, {}), force=force)
+            entry, delta, verified = _ingest(name, manifest.get(name, {}), force=force)
         except Exception as e:  # keep going if one source is down
             failed.add(name)
             print(f"[!!] {name:7s} failed: {e}", file=sys.stderr)
             continue
+        if verified:
+            confirmed.add(name)
         if entry is not None:
             manifest[name] = entry
             dirty = True
@@ -143,7 +152,7 @@ def refresh(names: list[str], *, force: bool = False, verbose: bool = False) -> 
         tmp = path.with_suffix(".json.tmp")
         tmp.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
         tmp.replace(path)
-    return IngestResult(manifest, changes, failed)
+    return IngestResult(manifest, changes, failed, confirmed)
 
 
 def main(argv: list[str] | None = None) -> None:

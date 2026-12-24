@@ -3,13 +3,14 @@
 import json
 import os
 import time
+from datetime import UTC, datetime, timedelta
 from unittest.mock import Mock
 
 import pytest
 from fastapi.testclient import TestClient
 from filelock import FileLock
 
-from threatlens import api, pipeline, update
+from threatlens import api, freshness, pipeline, update
 from threatlens.config import settings
 from threatlens.index import build, vectorstore
 from threatlens.ingest import attack, run, sigma, write_processed
@@ -119,6 +120,59 @@ def test_new_version_without_doc_changes_skips_build(live, corpus):
     assert json.loads((live / "manifest.json").read_bytes())["sources"]["sigma"]["ref"] == "v2"
 
 
+def test_only_document_changes_advance_last_changed(live, corpus, monkeypatch):
+    clock = Mock(wraps=datetime)
+    monkeypatch.setattr(update, "datetime", clock)
+    path = live / "manifest.json"
+    first = datetime(2026, 12, 1, tzinfo=UTC)
+    for day in range(4):
+        clock.now.return_value = first + timedelta(days=day)
+        if day >= 2:
+            sigma.remote_version.return_value = f"v{day}"
+        if day == 3:
+            corpus["sigma"][0].text = "changed"
+        update.main()
+        entry = json.loads(path.read_bytes())["sources"]["sigma"]
+        now = clock.now.return_value.isoformat()
+        assert entry["last_checked_at"] == entry["last_attempt_at"] == now
+        assert entry["last_changed_at"] == (now if day == 3 else first.isoformat())
+
+
+@pytest.mark.parametrize("failure", ["probe", "ingestion"])
+def test_eight_failed_days_do_not_reset_age(live, corpus, monkeypatch, failure):
+    clock = Mock(wraps=datetime)
+    monkeypatch.setattr(update, "datetime", clock)
+    monkeypatch.setattr(freshness, "datetime", clock)
+    first = datetime(2026, 12, 1, tzinfo=UTC)
+    clock.now.return_value = first
+    update.main()
+    if failure == "probe":
+        attack.remote_version.side_effect = TimeoutError()
+    else:
+        attack.remote_version.return_value = "v2"
+        attack.ingest.side_effect = RuntimeError("down")
+    for day in range(1, 9):
+        clock.now.return_value = first + timedelta(days=day)
+        if failure == "probe":
+            update.main()  # the fallback ingestion succeeds
+        else:
+            with pytest.raises(SystemExit, match="Failed sources: attack"):
+                update.main()
+        state = json.loads((live / "manifest.json").read_bytes())
+        assert state["last_checked_at"] == first.isoformat()
+        assert state["last_attempt_at"] == clock.now.return_value.isoformat()
+        rows = {r["source"]: r for r in freshness.source_report()["sources"]}
+        row = rows["attack"]
+        assert row["status"] == "failed"
+        assert row["last_attempt_at"] == state["last_attempt_at"]
+        assert row["last_checked_at"] == row["last_changed_at"] == first.isoformat()
+        assert row["age_days"] == day
+        assert row["stale"] == (day > 7)
+        assert rows["sigma"]["age_days"] == 0
+        assert "ATT&CK 2026-12-01" in freshness.corpus_line()
+    assert attack.ingest.call_count == 9
+
+
 def test_incremental_refresh_reloads_api_graph(live, corpus, monkeypatch, capsys):
     update.main()
     first = get_retriever()
@@ -191,6 +245,9 @@ def test_partial_failure_still_indexes_successful_source(live, corpus):
         update.main()
     state = json.loads((live / "manifest.json").read_bytes())
     assert state["sources"]["attack"]["status"] == "failed"
+    assert state["sources"]["attack"]["last_checked_at"] is None
+    assert state["last_checked_at"] is None
+    assert "ATT&CK" not in freshness.corpus_line()
     assert state["sources"]["sigma"]["status"] == "changed"
     assert get_retriever().doc("sigma:one") is not None
     assert not (live / "update.lock").exists()

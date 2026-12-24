@@ -43,6 +43,7 @@ Each milestone ends with something measurable for the README. M0 to M2.5 are com
 - [x] [Source version checks](DATA_SOURCES.md#live-update-version-checks) — offline repeat run skipped all 4 unchanged sources. Rotating only KEV's ETag triggered 0 full downloads. `ingest.run --check` compares stored and upstream versions without writing.
 - [x] [Document changes](DATA_SOURCES.md#document-changes) — forced repeat ingestion of 5 fixture documents across 4 sources produced 0 additions, changes or removals. Two runs in the same second preserved both reports.
 - [x] [Live updates](DATA_SOURCES.md#live-update-version-checks) — recovered 6,224 chunks after a shutdown in 642.72 s. The immediate repeat took 3.48 s and changed only the check manifest. The API reloads the graph and retriever after a build. On 30 questions, median hybrid search took [56.9 ms with a cached store vs 772.7 ms reopening per query](../eval/results/update-search-latency.md).
+- [x] [Source freshness](../eval/results/source-freshness.md) — `GET /sources` and the sidebar show confirmation and document change dates for all 4 sources. Eight consecutive failed checks triggered a stale warning on day 8. Live prompts include confirmed dates. Pinned prompts remain byte-for-byte identical.
 **Deliverable:** alert benchmark chart + "follow the links" result in README.
 
 ## M2.6 — Encoder fine-tuned on command lines

@@ -8,6 +8,7 @@ import httpx
 import streamlit as st
 
 from threatlens.citations import extract_citations
+from threatlens.freshness import LABELS, source_report
 
 API_URL = os.getenv("THREATLENS_API_URL", "")
 
@@ -22,6 +23,71 @@ EXAMPLES = [
     "Quels avis CERT-FR récents concernent Fortinet ?",
 ]
 
+
+def _sources() -> dict:
+    """A remote deployment must describe the API's corpus, even if the UI has local data."""
+    if not API_URL:
+        return source_report()
+    response = httpx.get(f"{API_URL.rstrip('/')}/sources", timeout=3)
+    response.raise_for_status()
+    report = response.json()
+    if not isinstance(report, dict) or not isinstance(report.get("sources"), list):
+        raise ValueError("Missing source list")
+    return report
+
+
+def _freshness() -> None:
+    """Keep the two dates visible together and full version strings available on demand."""
+    st.subheader("Corpus freshness")
+    try:
+        report = _sources()
+    except (httpx.HTTPError, ValueError):
+        st.caption("Source details unavailable.")
+        return
+    live = report["mode"] == "live"
+    st.caption("Live corpus · UTC" if live else "Pinned corpus (frozen for the benchmark)")
+    rows = []
+    for source in report["sources"]:
+        name = LABELS[source["source"]]
+        row: dict = {"Source": name}
+        if live:
+            row["Checked"] = (source["last_checked_at"] or "—")[:10]
+            row["Changed"] = (source["last_changed_at"] or "—")[:10]
+        version = source["version"] or "—"
+        if live and re.fullmatch(r"[a-f0-9]{40}", version):
+            version = version[:7]
+        elif live and source["source"] == "certfr":
+            version = version.split()[0]
+        row["Docs"] = source["documents"]
+        row["Version"] = version
+        if live:
+            row["Age (days)"] = source["age_days"]
+            row["Status"] = source["status"]
+        row["Ingested"] = source["ingested_at"] or "—"
+        rows.append(row)
+    st.dataframe(rows, hide_index=True)
+
+    if live:
+        for source in report["sources"]:
+            issues = []
+            if source["status"] == "failed":
+                issues.append("latest check failed")
+            if source["stale"]:
+                issues.append(f"last confirmed {source['age_days']} days ago")
+            elif not source["last_checked_at"]:
+                issues.append("freshness unknown")
+            if issues:
+                st.warning(f"{LABELS[source['source']]} · " + " · ".join(issues))
+
+    with st.expander("Source details"):
+        for source in report["sources"]:
+            st.text(f"{LABELS[source['source']]} · {source['version'] or '—'}")
+            st.caption(f"Ingested {source['ingested_at'] or '—'}")
+            if live:
+                st.caption(f"Last attempt {source['last_attempt_at'] or '—'}")
+                st.caption(f"Last confirmed {source['last_checked_at'] or '—'}")
+
+
 with st.sidebar:
     st.subheader("Examples")
     for ex in EXAMPLES:
@@ -33,6 +99,7 @@ with st.sidebar:
         help="The model chooses which tools to call (search, id lookup, KEV status, linked "
         "Sigma rules and mitigations, NVD) instead of the fixed retrieve-then-answer chain.",
     )
+    _freshness()
 
 question = st.text_area("Question, alert or log line", key="q", height=120)
 

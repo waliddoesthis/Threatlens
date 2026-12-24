@@ -11,6 +11,7 @@ from pathlib import Path
 from filelock import FileLock, Timeout
 
 from threatlens.config import settings
+from threatlens.freshness import live_sources
 from threatlens.index import build
 from threatlens.ingest import run
 
@@ -71,17 +72,26 @@ def _save(path: Path, state: dict) -> None:
     tmp.replace(path)
 
 
-def _summarize(result: run.IngestResult, checked_at: str) -> dict:
+def _summarize(result: run.IngestResult, attempted_at: str, previous: dict) -> dict:
     """Distinguish a successful check from the last time the source was ingested."""
     sources = {}
     for name in run.INGESTERS:
         entry = result.manifest.get(name, {})
+        old = previous.get(name, {})
         delta = result.changes.get(name, {})
         added, changed, removed = (len(delta.get(k, [])) for k in ("added", "changed", "removed"))
-        status = "changed" if added or changed or removed else "unchanged"
-        if name in result.failed:
+        modified = bool(added or changed or removed)
+        verified = name in result.confirmed
+        status = "changed" if modified else "unchanged"
+        if not verified:
             status = "failed"
-        sources[name] = {**entry, "last_checked_at": checked_at, "status": status}
+        sources[name] = {
+            **entry,
+            "last_attempt_at": attempted_at,
+            "last_checked_at": attempted_at if verified else old.get("last_checked_at"),
+            "last_changed_at": attempted_at if modified else old.get("last_changed_at"),
+            "status": status,
+        }
         print(
             f"{name:7} {entry.get('documents', 0):>6,} docs  +{added} ~{changed} -{removed}  "
             f"({entry.get('ref', 'unknown')})  {status}"
@@ -94,16 +104,26 @@ def main() -> None:
     with _update_lock():
         path = settings.data_dir / "manifest.json"
         previous = _read(path)
+        old_sources = live_sources(settings.data_dir, previous)
         meta = _read(settings.index_dir / "meta.json")
         result = run.refresh(list(run.INGESTERS))
-        checked_at = datetime.now(UTC).isoformat()
-        sources = _summarize(result, checked_at)
+        attempted_at = datetime.now(UTC).isoformat()
+        sources = _summarize(result, attempted_at, old_sources)
         # A failed build can leave ingestion ahead of the index even after versions match.
         pending = previous.get("index_pending", False) or any(
             any(delta.values()) for delta in result.changes.values()
         )
         full = meta.get("complete") is not True
+        # A partial check cannot advance the corpus-wide confirmation date.
+        checked_at = previous.get("last_checked_at")
+        if result.confirmed == set(run.INGESTERS):
+            checked_at = attempted_at
+        elif "last_attempt_at" not in previous and any(
+            not source["last_checked_at"] for source in old_sources.values()
+        ):
+            checked_at = None
         state = {
+            "last_attempt_at": attempted_at,
             "last_checked_at": checked_at,
             "sources": sources,
             "index_pending": full or pending,
