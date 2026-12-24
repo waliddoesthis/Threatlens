@@ -5,10 +5,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
-      - run: pip install pydantic pydantic-settings httpx pyyaml feedparser rank-bm25 numpy fastapi pytest ruff
+      - run: pip install pydantic pydantic-settings httpx pyyaml feedparser 'filelock>=3.32' rank-bm25 numpy fastapi pytest ruff
       - run: ruff check src tests app eval train
       - run: pytest -q
