@@ -134,7 +134,15 @@ def main() -> None:
                 raise SystemExit("No live documents available to index")
             print("Index: full build" if full else "Index: incremental build")
             # Readers release this lock after the current search when index_pending is set.
-            with FileLock(settings.data_dir / "store.lock", timeout=30):
+            try:
+                store_lock = FileLock(settings.data_dir / "store.lock", timeout=30).acquire()
+            except Timeout:
+                raise SystemExit(
+                    "Live index busy: timed out after 30 seconds waiting for store.lock. "
+                    "Wait for active searches to finish and retry the update. "
+                    "If it persists, close the API or Streamlit and retry."
+                ) from None
+            with store_lock:
                 build.build(incremental=not full)
             state["index_pending"] = False
             _save(path, state)

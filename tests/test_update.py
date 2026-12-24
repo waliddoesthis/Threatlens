@@ -279,6 +279,26 @@ def test_warm_store_released_only_for_build(live, corpus, monkeypatch):
         reader.close_store()
 
 
+def test_busy_store_exits_cleanly_and_retries_pending_changes(live, corpus, monkeypatch):
+    update.main()
+    attack.remote_version.return_value = "v2"
+    corpus["attack"][0].text = "edited"
+    # Hold a real reader lock but skip the 30-second wait in the test.
+    monkeypatch.setattr(update, "FileLock", lambda path, timeout: FileLock(path, timeout=0))
+    with FileLock(live / "store.lock", timeout=0) as reader:
+        with pytest.raises(SystemExit, match=r"store\.lock.*retry.*API or Streamlit") as exc:
+            update.main()
+        assert exc.value.__suppress_context__
+        assert reader.is_locked
+        assert not (live / "update.lock").exists()
+        assert json.loads((live / "manifest.json").read_bytes())["index_pending"]
+        assert build._update_dense.call_count == 1
+    update.main()
+    assert build._update_dense.call_count == 2
+    assert build._update_dense.call_args.args[-1] is True
+    assert not json.loads((live / "manifest.json").read_bytes())["index_pending"]
+
+
 def test_failed_build_before_meta_write_retries_pending_diff(live, corpus, monkeypatch):
     update.main()
     attack.remote_version.return_value = "v2"
