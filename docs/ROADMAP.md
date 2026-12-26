@@ -44,6 +44,8 @@ Each milestone ends with something measurable for the README. M0 to M2.5 are com
 - [x] [Document changes](DATA_SOURCES.md#document-changes) — forced repeat ingestion of 5 fixture documents across 4 sources produced 0 additions, changes or removals. Two runs in the same second preserved both reports.
 - [x] [Live updates](DATA_SOURCES.md#live-update-version-checks) — recovered 6,224 chunks after a shutdown in 642.72 s. The immediate repeat took 3.48 s and changed only the check manifest. The API reloads the graph and retriever after a build. On 30 questions, median hybrid search took [56.9 ms with a cached store vs 772.7 ms reopening per query](../eval/results/update-search-latency.md).
 - [x] [Source freshness](../eval/results/source-freshness.md) — `GET /sources` and the sidebar show confirmation and document change dates for all 4 sources. Eight consecutive failed checks triggered a stale warning on day 8. Live prompts include confirmed dates. Pinned prompts remain byte-for-byte identical.
+- [x] [Freshness benchmark](../eval/results/freshness.md) — On 227 questions generated from the December 24, 2026 snapshot, `graph+translate` Recall@5 went from 0.000 to 1.000 for 134 exact IDs and from 0.082 to 0.968 for 93 descriptions. On the original 117 questions, Recall@5 went from 0.943 to 0.923 (paired Δ −0.020, 95% CI −0.054 to +0.009). A regression is not shown.
+- [ ] **Daily update with document changes — timing pending.** Record elapsed time and the numbers of documents added, changed and removed when a logged update completes with changes.
 **Deliverable:** alert benchmark chart + "follow the links" result in README.
 
 ## M2.6 — Encoder fine-tuned on command lines

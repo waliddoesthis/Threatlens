@@ -42,7 +42,7 @@ make ui                       # http://localhost:8501
 ```
 
 ## Results
-Every number below comes from a pinned corpus (ATT&CK v20.1, Sigma r2026-07-01, a fixed KEV snapshot, pinned CERT-FR advisories: [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md)), 5,711 documents / 6,094 chunks. Raw numbers in [eval/results/](eval/results/), reasoning in [docs/DECISIONS.md](docs/DECISIONS.md).
+The original retrieval and answer benchmarks use a pinned corpus (ATT&CK v20.1, Sigma r2026-07-01, a fixed KEV snapshot, pinned CERT-FR advisories: [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md)), 5,711 documents / 6,094 chunks. Raw numbers in [eval/results/](eval/results/), reasoning in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ### Retrieval, 117 questions
 [eval/questions.jsonl](eval/questions.jsonl): ATT&CK technique paraphrases, mitigations, CVE nicknames, "which Sigma rule detects X", alerts, CERT-FR advisories and French questions.
@@ -83,6 +83,18 @@ The 5 alert questions above were written by hand and score 0.70. [eval/questions
 - **Following links beats matching text.** Command lines do match Sigma rules, and each rule is tagged with its technique. Giving the last 3 places of the context to the techniques those rules point to doubles Recall@5 (paired Δ vs fused rerank +0.178, 95% CI +0.093 to +0.262; on the half of the questions not used to choose the setting: 0.132 → 0.302).
 - **One alert in three is still weak**, and the gold label is strict (one sub-technique, no credit for its parent). This is the main retrieval gap left.
 - A first design that re-ranked every question with the graph raised alerts but cut MRR on the 117 questions from 0.74 to 0.47. It was dropped ([decision](docs/DECISIONS.md)).
+
+### Live corpus and freshness
+
+ThreatLens keeps two corpora: a frozen one for the benchmark and a live one refreshed daily. To measure what the refresh adds, 227 questions were generated from templates, using KEV and CERT-FR documents that are in the live corpus of December 24, 2026 but not in the frozen one.
+
+| Questions | N | Pinned Recall@5 | Live Recall@5 | Paired Δ (95% CI) |
+|---|---:|---:|---:|---:|
+| New documents, exact ID | 134 | 0.000 | **1.000** | +1.000 (+1.000 to +1.000) |
+| New documents, description only | 93 | 0.082 | **0.968** | +0.885 (+0.829 to +0.939) |
+| Original benchmark | 117 | 0.943 | 0.923 | −0.020 (−0.054 to +0.009) |
+
+This measures coverage, not a better retrieval algorithm: the frozen corpus does not contain these documents. Its 0.082 comes from 15 questions that older documents also answer. On the original benchmark, a regression is not shown. Full results and method: [eval/results/freshness.md](eval/results/freshness.md)
 
 ### Fine-tuned encoder
 Dense retrieval scored 0.056 on alerts: `bge-small` had never seen a command line. [train/](train/) fine-tunes it (all 33M parameters, no LoRA needed, 17 min on 4 CPUs) on 787 command lines from the Atomic Red Team tests that are **not** in the benchmark: the 107 benchmark tests and 64 near-copies of them are removed before training, and no setting was chosen on the benchmark ([results](train/results/finetune.md), [decision](docs/DECISIONS.md)).

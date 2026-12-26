@@ -4,6 +4,8 @@ python eval/run_retrieval_eval.py [--modes bm25 dense ... graph graph+translate]
   -> eval/results/retrieval.md (+ .json, + per-question-type breakdown, + 95% bootstrap CIs)
   --set alerts scores eval/questions_alerts.jsonl (Atomic Red Team command lines)
   -> eval/results/retrieval-alerts.md
+  --set fresh --keep-missing scores the generated coverage questions.
+  --comparison pinned|live keeps per-question results separate from the benchmark.
 """
 
 import argparse
@@ -40,7 +42,12 @@ MODES = [
 METRICS = ["recall@5", "recall@10", "mrr@10", "ndcg@10"]
 
 
-SETS = {"core": "questions.jsonl", "alerts": "questions_alerts.jsonl"}
+SETS = {
+    "core": "questions.jsonl",
+    "alerts": "questions_alerts.jsonl",
+    "fresh": "questions_fresh.jsonl",
+}
+FRESH_MODES = ["bm25", "hybrid+rerank+rrf", "graph+translate"]
 BASELINE = "hybrid"  # paired comparisons are reported against plain hybrid
 
 
@@ -116,11 +123,16 @@ def evaluate(
 ) -> tuple[list[dict], list[dict], dict[str, list[dict]]]:
     """Returns (one row per mode, one row per (mode, question type), per-question scores)."""
     rows, by_type, raw = [], [], {}
+    known = {c.doc_id for c in retriever.chunks}
     for mode in modes:
-        per_q = [
-            (q["type"], score(ranked_doc_ids(retriever, q["question"], mode), set(q["gold_ids"])))
-            for q in qs
-        ]
+        per_q = []
+        for q in qs:
+            gold = set(q["gold_ids"])
+            # With --keep-missing, a wholly absent gold set is a guaranteed miss.
+            ranked = (
+                [] if gold.isdisjoint(known) else ranked_doc_ids(retriever, q["question"], mode)
+            )
+            per_q.append((q["type"], score(ranked, gold)))
         raw[mode] = [s for _, s in per_q]
         rows.append({"mode": mode, "n": len(per_q)} | _avg([s for _, s in per_q]))
         groups = defaultdict(list)
@@ -177,14 +189,27 @@ def to_markdown(rows: list[dict], key: str = "mode") -> str:
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("--modes", nargs="*", choices=MODES, default=MODES)
+    p.add_argument("--modes", nargs="+", choices=MODES)
     p.add_argument("--set", choices=list(SETS), default="core", dest="qset")
+    p.add_argument("--keep-missing", action="store_true", help="Count absent gold IDs as misses")
+    p.add_argument("--comparison", choices=["pinned", "live"], help="Save a separate paired run")
     args = p.parse_args()
-    modes = args.modes
+    modes = args.modes or (FRESH_MODES if args.qset == "fresh" else MODES)
+    snapshot = settings.index_dir.resolve().parent.name.startswith("live-eval-")
+    if args.comparison == "live" and not snapshot:
+        p.error("Live comparisons require an isolated live-eval-YYYY-MM-DD snapshot")
+    if snapshot:
+        if args.comparison == "pinned":
+            p.error("A live snapshot cannot be labeled pinned")
+        args.comparison = "live"
     retriever = get_retriever()
     if any("rerank" in m or m.startswith("graph") for m in modes):
         cache_reranker()
-    qs = usable_questions(load_questions(args.qset), {c.doc_id for c in retriever.chunks})
+    qs = load_questions(args.qset)
+    if not args.keep_missing:
+        qs = usable_questions(qs, {c.doc_id for c in retriever.chunks})
+    if not qs:
+        p.error("No questions left after filtering. Use --keep-missing for coverage.")
     rows, by_type, raw = evaluate(retriever, qs, modes)
     cis, ci_md = uncertainty(raw)
 
@@ -194,12 +219,17 @@ def main() -> None:
     stem = (
         "retrieval" if settings.vector_store == "qdrant" else f"retrieval-{settings.vector_store}"
     )
-    if args.qset != "core":
+    if args.qset != "core" or args.comparison:
         stem += f"-{args.qset}"
-    (out / f"{stem}.json").write_text(
-        json.dumps({"overall": rows, "by_type": by_type, "uncertainty": cis}, indent=2),
-        encoding="utf-8",
-    )
+    result = {"overall": rows, "by_type": by_type, "uncertainty": cis}
+    if args.comparison:
+        stem += f"-{args.comparison}"
+        result.update(
+            question_ids=[q["id"] for q in qs], per_question=raw, keep_missing=args.keep_missing
+        )
+    elif args.keep_missing:
+        stem += "-keep-missing"
+    (out / f"{stem}.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     header = (
         f"n = {len(qs)} questions, vector store: {settings.vector_store}, "
         f"embeddings: {settings.embedding_model}, reranker: {settings.reranker_model}, "

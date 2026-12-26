@@ -1,0 +1,227 @@
+{"type": "exact_id", "question": "Is CVE-2022-0342 exploited in the wild?", "gold_ids": ["kev:CVE-2022-0342"], "id": "fresh-kev-001", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2022-26771 exploited in the wild?", "gold_ids": ["kev:CVE-2022-26771"], "id": "fresh-kev-002", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2022-32793 exploited in the wild?", "gold_ids": ["kev:CVE-2022-32793"], "id": "fresh-kev-003", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2023-25914 exploited in the wild?", "gold_ids": ["kev:CVE-2023-25914"], "id": "fresh-kev-004", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover path traversal in Danfoss AK-SM 800A Series?", "gold_ids": ["kev:CVE-2023-25914"], "id": "fresh-kev-005", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2023-25915 exploited in the wild?", "gold_ids": ["kev:CVE-2023-25915"], "id": "fresh-kev-006", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover input validation flaws in Danfoss AK-SM 800A Series?", "gold_ids": ["kev:CVE-2023-25915"], "id": "fresh-kev-007", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2023-45648 exploited in the wild?", "gold_ids": ["kev:CVE-2023-45648"], "id": "fresh-kev-008", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover input validation flaws in Apache Tomcat?", "gold_ids": ["kev:CVE-2023-45648"], "id": "fresh-kev-009", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2024-10441 exploited in the wild?", "gold_ids": ["kev:CVE-2024-10441"], "id": "fresh-kev-010", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover output escaping flaws in Synology DiskStation Manager (DSM)?", "gold_ids": ["kev:CVE-2024-10441"], "id": "fresh-kev-011", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2024-25608 exploited in the wild?", "gold_ids": ["kev:CVE-2024-25608"], "id": "fresh-kev-012", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover open redirects in Liferay Portal and DXP?", "gold_ids": ["kev:CVE-2024-25608"], "id": "fresh-kev-013", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2024-3157 exploited in the wild?", "gold_ids": ["kev:CVE-2024-3157"], "id": "fresh-kev-014", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2024-37152 exploited in the wild?", "gold_ids": ["kev:CVE-2024-37152"], "id": "fresh-kev-015", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover authentication flaws in Argo CD?", "gold_ids": ["kev:CVE-2024-37152"], "id": "fresh-kev-016", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2024-38474 exploited in the wild?", "gold_ids": ["kev:CVE-2024-38474"], "id": "fresh-kev-017", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover output escaping flaws in Apache HTTP Server?", "gold_ids": ["kev:CVE-2024-38474", "kev:CVE-2024-38475"], "id": "fresh-kev-018", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2025-29927 exploited in the wild?", "gold_ids": ["kev:CVE-2025-29927"], "id": "fresh-kev-019", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover broken authorization in Vercel Next.js?", "gold_ids": ["kev:CVE-2025-29927"], "id": "fresh-kev-020", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2025-4123 exploited in the wild?", "gold_ids": ["kev:CVE-2025-4123"], "id": "fresh-kev-021", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover open redirects in Grafana?", "gold_ids": ["kev:CVE-2025-4123"], "id": "fresh-kev-022", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2025-41450 exploited in the wild?", "gold_ids": ["kev:CVE-2025-41450"], "id": "fresh-kev-023", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover authentication flaws in Danfoss AK-SM 800A Series?", "gold_ids": ["kev:CVE-2025-41450"], "id": "fresh-kev-024", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2025-42884 exploited in the wild?", "gold_ids": ["kev:CVE-2025-42884"], "id": "fresh-kev-025", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover query injection in SAP NetWeaver?", "gold_ids": ["kev:CVE-2025-42884"], "id": "fresh-kev-026", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2025-4388 exploited in the wild?", "gold_ids": ["kev:CVE-2025-4388"], "id": "fresh-kev-027", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover cross-site scripting in Liferay Portal and DXP?", "gold_ids": ["kev:CVE-2025-4388", "kev:CVE-2025-4576"], "id": "fresh-kev-028", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2025-4576 exploited in the wild?", "gold_ids": ["kev:CVE-2025-4576"], "id": "fresh-kev-029", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2025-46337 exploited in the wild?", "gold_ids": ["kev:CVE-2025-46337"], "id": "fresh-kev-030", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover SQL injection in ADOdb?", "gold_ids": ["kev:CVE-2025-46337"], "id": "fresh-kev-031", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2025-54249 exploited in the wild?", "gold_ids": ["kev:CVE-2025-54249"], "id": "fresh-kev-032", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover server-side request forgery in Adobe Experience Manager?", "gold_ids": ["kev:CVE-2025-54249"], "id": "fresh-kev-033", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-0342 exploited in the wild?", "gold_ids": ["kev:CVE-2026-0342"], "id": "fresh-kev-034", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover signature verification flaws in Palo Alto Networks PAN-OS?", "gold_ids": ["kev:CVE-2020-2021", "kev:CVE-2026-0342"], "id": "fresh-kev-035", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-103406 exploited in the wild?", "gold_ids": ["kev:CVE-2026-103406"], "id": "fresh-kev-036", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover OS command injection in Juniper Session Smart Conductor and Router?", "gold_ids": ["kev:CVE-2026-103406"], "id": "fresh-kev-037", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-105519 exploited in the wild?", "gold_ids": ["kev:CVE-2026-105519"], "id": "fresh-kev-038", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover path normalization flaws in Microsoft Windows?", "gold_ids": ["kev:CVE-2026-105519"], "id": "fresh-kev-039", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-111560 exploited in the wild?", "gold_ids": ["kev:CVE-2026-111560"], "id": "fresh-kev-040", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-111793 exploited in the wild?", "gold_ids": ["kev:CVE-2026-111793"], "id": "fresh-kev-041", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-114713 exploited in the wild?", "gold_ids": ["kev:CVE-2026-114713"], "id": "fresh-kev-042", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-115731 exploited in the wild?", "gold_ids": ["kev:CVE-2026-115731"], "id": "fresh-kev-043", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover unsafe deserialization in Perforce Puppet Enterprise?", "gold_ids": ["kev:CVE-2026-115731"], "id": "fresh-kev-044", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-116606 exploited in the wild?", "gold_ids": ["kev:CVE-2026-116606"], "id": "fresh-kev-045", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover authentication flaws in Barracuda Email Security Gateway?", "gold_ids": ["kev:CVE-2026-116606", "kev:CVE-2026-151754"], "id": "fresh-kev-046", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-120017 exploited in the wild?", "gold_ids": ["kev:CVE-2026-120017"], "id": "fresh-kev-047", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover signature verification flaws in SAP NetWeaver AS ABAP and ABAP Platform?", "gold_ids": ["kev:CVE-2026-120017"], "id": "fresh-kev-048", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-120705 exploited in the wild?", "gold_ids": ["kev:CVE-2026-120705"], "id": "fresh-kev-049", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover XML external entities in OSGeo GeoServer?", "gold_ids": ["kev:CVE-2025-58360", "kev:CVE-2026-120705"], "id": "fresh-kev-050", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-123039 exploited in the wild?", "gold_ids": ["kev:CVE-2026-123039"], "id": "fresh-kev-051", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-123890 exploited in the wild?", "gold_ids": ["kev:CVE-2026-123890"], "id": "fresh-kev-052", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover authentication flaws in VMware vCenter?", "gold_ids": ["kev:CVE-2020-3952", "kev:CVE-2026-123890", "kev:CVE-2026-123903"], "id": "fresh-kev-053", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-123903 exploited in the wild?", "gold_ids": ["kev:CVE-2026-123903"], "id": "fresh-kev-054", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-124194 exploited in the wild?", "gold_ids": ["kev:CVE-2026-124194"], "id": "fresh-kev-055", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-125160 exploited in the wild?", "gold_ids": ["kev:CVE-2026-125160"], "id": "fresh-kev-056", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover error messages leaking data in TYPO3 CMS?", "gold_ids": ["kev:CVE-2026-125160"], "id": "fresh-kev-057", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-125350 exploited in the wild?", "gold_ids": ["kev:CVE-2026-125350"], "id": "fresh-kev-058", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-125615 exploited in the wild?", "gold_ids": ["kev:CVE-2026-125615"], "id": "fresh-kev-059", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover OS command injection in Six Apart Movable Type?", "gold_ids": ["kev:CVE-2026-125615"], "id": "fresh-kev-060", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-129243 exploited in the wild?", "gold_ids": ["kev:CVE-2026-129243"], "id": "fresh-kev-061", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover broken authorization in OSGeo GeoServer?", "gold_ids": ["kev:CVE-2026-129243"], "id": "fresh-kev-062", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-129448 exploited in the wild?", "gold_ids": ["kev:CVE-2026-129448"], "id": "fresh-kev-063", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover unsafe deserialization in Apache Roller?", "gold_ids": ["kev:CVE-2026-129448"], "id": "fresh-kev-064", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-131524 exploited in the wild?", "gold_ids": ["kev:CVE-2026-131524"], "id": "fresh-kev-065", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover heap buffer overflows in Cisco ASA and FTD?", "gold_ids": ["kev:CVE-2026-131524"], "id": "fresh-kev-066", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-131530 exploited in the wild?", "gold_ids": ["kev:CVE-2026-131530"], "id": "fresh-kev-067", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover eval injection in Cisco Secure Email Gateway?", "gold_ids": ["kev:CVE-2026-131530"], "id": "fresh-kev-068", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-131914 exploited in the wild?", "gold_ids": ["kev:CVE-2026-131914"], "id": "fresh-kev-069", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover unsafe deserialization in Idunno AntiCsrf?", "gold_ids": ["kev:CVE-2026-131914"], "id": "fresh-kev-070", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-132165 exploited in the wild?", "gold_ids": ["kev:CVE-2026-132165"], "id": "fresh-kev-071", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover remote code execution in Drupal Core?", "gold_ids": ["kev:CVE-2018-7600", "kev:CVE-2018-7602", "kev:CVE-2019-6340", "kev:CVE-2026-132165"], "id": "fresh-kev-072", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-132224 exploited in the wild?", "gold_ids": ["kev:CVE-2026-132224"], "id": "fresh-kev-073", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-133146 exploited in the wild?", "gold_ids": ["kev:CVE-2026-133146"], "id": "fresh-kev-074", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover incomplete input blocklists in Ping Identity PingAM?", "gold_ids": ["kev:CVE-2026-133146"], "id": "fresh-kev-075", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-133275 exploited in the wild?", "gold_ids": ["kev:CVE-2026-133275"], "id": "fresh-kev-076", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover unrestricted file uploads in Mitel MiCollab?", "gold_ids": ["kev:CVE-2026-133275", "kev:CVE-2026-146868"], "id": "fresh-kev-077", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-133303 exploited in the wild?", "gold_ids": ["kev:CVE-2026-133303"], "id": "fresh-kev-078", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover XML injection in Mitel MiCollab?", "gold_ids": ["kev:CVE-2026-133303"], "id": "fresh-kev-079", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-133311 exploited in the wild?", "gold_ids": ["kev:CVE-2026-133311"], "id": "fresh-kev-080", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover authentication flaws in Mitel MiCollab?", "gold_ids": ["kev:CVE-2022-26143", "kev:CVE-2026-133311", "kev:CVE-2026-133324"], "id": "fresh-kev-081", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-133323 exploited in the wild?", "gold_ids": ["kev:CVE-2026-133323"], "id": "fresh-kev-082", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover OS command injection in Mitel MiCollab?", "gold_ids": ["kev:CVE-2026-133323", "kev:CVE-2026-146859", "kev:CVE-2026-146888", "kev:CVE-2026-155112"], "id": "fresh-kev-083", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-133324 exploited in the wild?", "gold_ids": ["kev:CVE-2026-133324"], "id": "fresh-kev-084", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-133469 exploited in the wild?", "gold_ids": ["kev:CVE-2026-133469"], "id": "fresh-kev-085", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover authentication flaws in Vates Xen Orchestra?", "gold_ids": ["kev:CVE-2026-133469"], "id": "fresh-kev-086", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-133968 exploited in the wild?", "gold_ids": ["kev:CVE-2026-133968"], "id": "fresh-kev-087", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover path traversal in MONAI Label?", "gold_ids": ["kev:CVE-2026-133968"], "id": "fresh-kev-088", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-134624 exploited in the wild?", "gold_ids": ["kev:CVE-2026-134624"], "id": "fresh-kev-089", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover server-side request forgery in N-able MailAssure?", "gold_ids": ["kev:CVE-2026-134624"], "id": "fresh-kev-090", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-136716 exploited in the wild?", "gold_ids": ["kev:CVE-2026-136716"], "id": "fresh-kev-091", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-136858 exploited in the wild?", "gold_ids": ["kev:CVE-2026-136858"], "id": "fresh-kev-092", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover broken authorization in JetBrains TeamCity?", "gold_ids": ["kev:CVE-2026-136858"], "id": "fresh-kev-093", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-138442 exploited in the wild?", "gold_ids": ["kev:CVE-2026-138442"], "id": "fresh-kev-094", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover unsafe reflection in ServiceNow AI Platform?", "gold_ids": ["kev:CVE-2026-138442"], "id": "fresh-kev-095", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-139934 exploited in the wild?", "gold_ids": ["kev:CVE-2026-139934"], "id": "fresh-kev-096", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover broken authorization in Microsoft Azure API Management (APIM)?", "gold_ids": ["kev:CVE-2026-139934"], "id": "fresh-kev-097", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-140097 exploited in the wild?", "gold_ids": ["kev:CVE-2026-140097"], "id": "fresh-kev-098", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover output escaping flaws in Vite?", "gold_ids": ["kev:CVE-2026-140097"], "id": "fresh-kev-099", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-142119 exploited in the wild?", "gold_ids": ["kev:CVE-2026-142119"], "id": "fresh-kev-100", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover insufficient data authenticity checks in ONLYOFFICE Workspace?", "gold_ids": ["kev:CVE-2026-142119"], "id": "fresh-kev-101", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-142383 exploited in the wild?", "gold_ids": ["kev:CVE-2026-142383"], "id": "fresh-kev-102", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover path traversal in Fortinet FortiWeb?", "gold_ids": ["kev:CVE-2025-64446", "kev:CVE-2026-142383"], "id": "fresh-kev-103", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-142748 exploited in the wild?", "gold_ids": ["kev:CVE-2026-142748"], "id": "fresh-kev-104", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover code injection in Microsoft .NET Framework?", "gold_ids": ["kev:CVE-2026-142748"], "id": "fresh-kev-105", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-144435 exploited in the wild?", "gold_ids": ["kev:CVE-2026-144435"], "id": "fresh-kev-106", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover server-side request forgery in F5 AI Guardrails and Red Team?", "gold_ids": ["kev:CVE-2026-144435"], "id": "fresh-kev-107", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-144980 exploited in the wild?", "gold_ids": ["kev:CVE-2026-144980"], "id": "fresh-kev-108", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-145459 exploited in the wild?", "gold_ids": ["kev:CVE-2026-145459"], "id": "fresh-kev-109", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover SQL injection in Apple iOS and iPadOS?", "gold_ids": ["kev:CVE-2026-145459"], "id": "fresh-kev-110", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-145693 exploited in the wild?", "gold_ids": ["kev:CVE-2026-145693"], "id": "fresh-kev-111", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover cross-site scripting in Microsoft Exchange Server?", "gold_ids": ["kev:CVE-2026-145693", "kev:CVE-2026-42897"], "id": "fresh-kev-112", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-145705 exploited in the wild?", "gold_ids": ["kev:CVE-2026-145705"], "id": "fresh-kev-113", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover out-of-bounds reads in Microsoft Windows?", "gold_ids": ["kev:CVE-2023-36424", "kev:CVE-2025-24991", "kev:CVE-2026-145705"], "id": "fresh-kev-114", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-145717 exploited in the wild?", "gold_ids": ["kev:CVE-2026-145717"], "id": "fresh-kev-115", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover eval injection in F5 BIG-IP APM?", "gold_ids": ["kev:CVE-2026-145717"], "id": "fresh-kev-116", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-146857 exploited in the wild?", "gold_ids": ["kev:CVE-2026-146857"], "id": "fresh-kev-117", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover SQL injection in Mitel MiCollab?", "gold_ids": ["kev:CVE-2026-146857"], "id": "fresh-kev-118", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-146859 exploited in the wild?", "gold_ids": ["kev:CVE-2026-146859"], "id": "fresh-kev-119", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-146868 exploited in the wild?", "gold_ids": ["kev:CVE-2026-146868"], "id": "fresh-kev-120", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-146879 exploited in the wild?", "gold_ids": ["kev:CVE-2026-146879"], "id": "fresh-kev-121", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover hardcoded credentials in Mitel MiCollab?", "gold_ids": ["kev:CVE-2026-146879"], "id": "fresh-kev-122", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-146888 exploited in the wild?", "gold_ids": ["kev:CVE-2026-146888"], "id": "fresh-kev-123", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-147577 exploited in the wild?", "gold_ids": ["kev:CVE-2026-147577"], "id": "fresh-kev-124", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover authentication flaws in Fortinet FortiAnalyzer and FortiManager?", "gold_ids": ["kev:CVE-2026-147577"], "id": "fresh-kev-125", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-151754 exploited in the wild?", "gold_ids": ["kev:CVE-2026-151754"], "id": "fresh-kev-126", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover OS command injection in Barracuda Email Security Gateway?", "gold_ids": ["kev:CVE-2026-111560", "kev:CVE-2026-151754"], "id": "fresh-kev-127", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-152070 exploited in the wild?", "gold_ids": ["kev:CVE-2026-152070"], "id": "fresh-kev-128", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover broken authorization in Acronis Backup?", "gold_ids": ["kev:CVE-2026-152070", "kev:CVE-2026-87887"], "id": "fresh-kev-129", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-152079 exploited in the wild?", "gold_ids": ["kev:CVE-2026-152079"], "id": "fresh-kev-130", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover OS command injection in Acronis Backup?", "gold_ids": ["kev:CVE-2026-152079"], "id": "fresh-kev-131", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-154269 exploited in the wild?", "gold_ids": ["kev:CVE-2026-154269"], "id": "fresh-kev-132", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover broken authorization in Drupal Core?", "gold_ids": ["kev:CVE-2026-154269"], "id": "fresh-kev-133", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-155111 exploited in the wild?", "gold_ids": ["kev:CVE-2026-155111"], "id": "fresh-kev-134", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover insecure defaults in Mitel MiCollab?", "gold_ids": ["kev:CVE-2026-155111"], "id": "fresh-kev-135", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-155112 exploited in the wild?", "gold_ids": ["kev:CVE-2026-155112"], "id": "fresh-kev-136", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-155117 exploited in the wild?", "gold_ids": ["kev:CVE-2026-155117"], "id": "fresh-kev-137", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover untrusted search paths in Mitel MiCollab?", "gold_ids": ["kev:CVE-2026-155117"], "id": "fresh-kev-138", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-156441 exploited in the wild?", "gold_ids": ["kev:CVE-2026-156441"], "id": "fresh-kev-139", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover missing authentication in Quantum CatDV?", "gold_ids": ["kev:CVE-2026-156441"], "id": "fresh-kev-140", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-156442 exploited in the wild?", "gold_ids": ["kev:CVE-2026-156442"], "id": "fresh-kev-141", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover SQL injection in Quantum CatDV?", "gold_ids": ["kev:CVE-2026-156442"], "id": "fresh-kev-142", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-20320 exploited in the wild?", "gold_ids": ["kev:CVE-2026-20320"], "id": "fresh-kev-143", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover XML external entities in Cisco BroadWorks?", "gold_ids": ["kev:CVE-2026-20320"], "id": "fresh-kev-144", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-23871 exploited in the wild?", "gold_ids": ["kev:CVE-2026-23871"], "id": "fresh-kev-145", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover input validation flaws in Meta Platforms WhatsApp?", "gold_ids": ["kev:CVE-2026-23871"], "id": "fresh-kev-146", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-40217 exploited in the wild?", "gold_ids": ["kev:CVE-2026-40217"], "id": "fresh-kev-147", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-41225 exploited in the wild?", "gold_ids": ["kev:CVE-2026-41225"], "id": "fresh-kev-148", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-52910 exploited in the wild?", "gold_ids": ["kev:CVE-2026-52910"], "id": "fresh-kev-149", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover race conditions in Linux Kernel?", "gold_ids": ["kev:CVE-2014-0196", "kev:CVE-2016-5195", "kev:CVE-2025-39964", "kev:CVE-2026-52910"], "id": "fresh-kev-150", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-58072 exploited in the wild?", "gold_ids": ["kev:CVE-2026-58072"], "id": "fresh-kev-151", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover path traversal in Veeam Service Provider Console?", "gold_ids": ["kev:CVE-2026-58072"], "id": "fresh-kev-152", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-58073 exploited in the wild?", "gold_ids": ["kev:CVE-2026-58073"], "id": "fresh-kev-153", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover authentication flaws in Veeam Service Provider Console?", "gold_ids": ["kev:CVE-2026-58073"], "id": "fresh-kev-154", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-61500 exploited in the wild?", "gold_ids": ["kev:CVE-2026-61500"], "id": "fresh-kev-155", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover weak random number generation in Rejetto HTTP File Server (HFS)?", "gold_ids": ["kev:CVE-2026-61500"], "id": "fresh-kev-156", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-76466 exploited in the wild?", "gold_ids": ["kev:CVE-2026-76466"], "id": "fresh-kev-157", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover hardcoded credentials in Cisco Expressway Series?", "gold_ids": ["kev:CVE-2026-76466"], "id": "fresh-kev-158", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-86934 exploited in the wild?", "gold_ids": ["kev:CVE-2026-86934"], "id": "fresh-kev-159", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover broken authorization in Claris FileMaker Server?", "gold_ids": ["kev:CVE-2026-86934"], "id": "fresh-kev-160", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-87887 exploited in the wild?", "gold_ids": ["kev:CVE-2026-87887"], "id": "fresh-kev-161", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-90436 exploited in the wild?", "gold_ids": ["kev:CVE-2026-90436"], "id": "fresh-kev-162", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover unsafe reflection in Apache Axis?", "gold_ids": ["kev:CVE-2026-90436"], "id": "fresh-kev-163", "source": "kev"}
+{"type": "exact_id", "question": "Is CVE-2026-90817 exploited in the wild?", "gold_ids": ["kev:CVE-2026-90817"], "id": "fresh-kev-164", "source": "kev"}
+{"type": "description", "question": "Which KEV entries cover code injection in REDCap?", "gold_ids": ["kev:CVE-2026-90817"], "id": "fresh-kev-165", "source": "kev"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-ACT-052 ?", "gold_ids": ["certfr:CERTFR-2026-ACT-052"], "id": "fresh-certfr-001", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-ACT-053 ?", "gold_ids": ["certfr:CERTFR-2026-ACT-053"], "id": "fresh-certfr-002", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-ALE-018 ?", "gold_ids": ["certfr:CERTFR-2026-ALE-018"], "id": "fresh-certfr-003", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-ALE-020 ?", "gold_ids": ["certfr:CERTFR-2026-ALE-020"], "id": "fresh-certfr-004", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-ALE-023 ?", "gold_ids": ["certfr:CERTFR-2026-ALE-023"], "id": "fresh-certfr-005", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-ALE-024 ?", "gold_ids": ["certfr:CERTFR-2026-ALE-024"], "id": "fresh-certfr-006", "source": "certfr"}
+{"type": "description", "question": "Quels avis du CERT-FR signalent un contournement de l’authentification dans Sonicwall Secure Mobile Access 1000 ?", "gold_ids": ["certfr:CERTFR-2026-ALE-024"], "id": "fresh-certfr-007", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-ALE-025 ?", "gold_ids": ["certfr:CERTFR-2026-ALE-025"], "id": "fresh-certfr-008", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1622 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1622"], "id": "fresh-certfr-009", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1704 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1704"], "id": "fresh-certfr-010", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1724 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1724"], "id": "fresh-certfr-011", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1725 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1725"], "id": "fresh-certfr-012", "source": "certfr"}
+{"type": "description", "question": "Quels avis du CERT-FR signalent une escalade de privilèges dans le noyau Linux de Debian ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1473", "certfr:CERTFR-2026-AVI-1725", "certfr:CERTFR-2026-AVI-1726"], "id": "fresh-certfr-013", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1726 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1726"], "id": "fresh-certfr-014", "source": "certfr"}
+{"type": "description", "question": "Quels avis du CERT-FR signalent une escalade de privilèges dans le noyau Linux de Debian LTS ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1726"], "id": "fresh-certfr-015", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1727 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1727"], "id": "fresh-certfr-016", "source": "certfr"}
+{"type": "description", "question": "Quels avis du CERT-FR signalent une exécution de code à distance dans Samba ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1727"], "id": "fresh-certfr-017", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1728 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1728"], "id": "fresh-certfr-018", "source": "certfr"}
+{"type": "description", "question": "Quels avis du CERT-FR signalent une escalade de privilèges dans PostgreSQL ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1728"], "id": "fresh-certfr-019", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1729 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1729"], "id": "fresh-certfr-020", "source": "certfr"}
+{"type": "description", "question": "Quels avis du CERT-FR signalent une faille XSS dans Stormshield Network Security ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1729"], "id": "fresh-certfr-021", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1730 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1730"], "id": "fresh-certfr-022", "source": "certfr"}
+{"type": "description", "question": "Quels avis du CERT-FR signalent un contournement des règles de sécurité dans Traefik ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1730"], "id": "fresh-certfr-023", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1731 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1731"], "id": "fresh-certfr-024", "source": "certfr"}
+{"type": "description", "question": "Quels avis du CERT-FR signalent une escalade de privilèges dans Microsoft Windows ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1731"], "id": "fresh-certfr-025", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1732 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1732"], "id": "fresh-certfr-026", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1733 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1733"], "id": "fresh-certfr-027", "source": "certfr"}
+{"type": "description", "question": "Quels avis du CERT-FR signalent une exécution de code dans le noyau Linux d'Ubuntu ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1469", "certfr:CERTFR-2026-AVI-1733"], "id": "fresh-certfr-028", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1734 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1734"], "id": "fresh-certfr-029", "source": "certfr"}
+{"type": "description", "question": "Quels avis du CERT-FR signalent une escalade de privilèges dans le noyau Linux de SUSE ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1734"], "id": "fresh-certfr-030", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1735 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1735"], "id": "fresh-certfr-031", "source": "certfr"}
+{"type": "description", "question": "Quels avis du CERT-FR signalent une exécution de code à distance dans le noyau Linux de Red Hat ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1471", "certfr:CERTFR-2026-AVI-1735"], "id": "fresh-certfr-032", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1736 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1736"], "id": "fresh-certfr-033", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1737 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1737"], "id": "fresh-certfr-034", "source": "certfr"}
+{"type": "description", "question": "Quels avis du CERT-FR signalent un risque de déni de service dans Xen ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1485", "certfr:CERTFR-2026-AVI-1737"], "id": "fresh-certfr-035", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1738 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1738"], "id": "fresh-certfr-036", "source": "certfr"}
+{"type": "description", "question": "Quels avis du CERT-FR signalent une exécution de code à distance dans GitLab ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1738"], "id": "fresh-certfr-037", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1739 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1739"], "id": "fresh-certfr-038", "source": "certfr"}
+{"type": "description", "question": "Quels avis du CERT-FR signalent une exécution de code à distance dans Oracle Database Server ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1739"], "id": "fresh-certfr-039", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1740 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1740"], "id": "fresh-certfr-040", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1741 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1741"], "id": "fresh-certfr-041", "source": "certfr"}
+{"type": "description", "question": "Quels avis du CERT-FR signalent une fuite de données dans Drupal ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1741"], "id": "fresh-certfr-042", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1742 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1742"], "id": "fresh-certfr-043", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1743 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1743"], "id": "fresh-certfr-044", "source": "certfr"}
+{"type": "description", "question": "Quels avis du CERT-FR signalent une exécution de code à distance dans PHP ?", "gold_ids": ["certfr:CERTFR-2026-ALE-014", "certfr:CERTFR-2026-AVI-1743"], "id": "fresh-certfr-045", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1744 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1744"], "id": "fresh-certfr-046", "source": "certfr"}
+{"type": "description", "question": "Quels avis du CERT-FR signalent un contournement des règles de sécurité dans Keycloak ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1744"], "id": "fresh-certfr-047", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1745 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1745"], "id": "fresh-certfr-048", "source": "certfr"}
+{"type": "description", "question": "Quels avis du CERT-FR signalent une exécution de code à distance dans Node.js ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1745"], "id": "fresh-certfr-049", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1746 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1746"], "id": "fresh-certfr-050", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1747 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1747"], "id": "fresh-certfr-051", "source": "certfr"}
+{"type": "description", "question": "Quels avis du CERT-FR signalent un contournement des règles de sécurité dans PingIdentity PingAM ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1747"], "id": "fresh-certfr-052", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1748 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1748"], "id": "fresh-certfr-053", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1749 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1749"], "id": "fresh-certfr-054", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1750 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1750"], "id": "fresh-certfr-055", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1751 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1751"], "id": "fresh-certfr-056", "source": "certfr"}
+{"type": "description", "question": "Quels avis du CERT-FR signalent un contournement des règles de sécurité dans Evidian Web Access Manager ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1751"], "id": "fresh-certfr-057", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1752 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1752"], "id": "fresh-certfr-058", "source": "certfr"}
+{"type": "description", "question": "Quels avis du CERT-FR signalent un contournement des règles de sécurité dans MongoDB Ops Manager ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1752"], "id": "fresh-certfr-059", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-AVI-1753 ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1753"], "id": "fresh-certfr-060", "source": "certfr"}
+{"type": "description", "question": "Quels avis du CERT-FR signalent un contournement des règles de sécurité dans Apache Tomcat ?", "gold_ids": ["certfr:CERTFR-2026-AVI-1753"], "id": "fresh-certfr-061", "source": "certfr"}
+{"type": "exact_id", "question": "Que dit le CERT-FR dans CERTFR-2026-CTI-011 ?", "gold_ids": ["certfr:CERTFR-2026-CTI-011"], "id": "fresh-certfr-062", "source": "certfr"}
